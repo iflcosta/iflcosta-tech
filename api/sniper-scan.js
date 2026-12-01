@@ -19,12 +19,12 @@ const DEFAULT_IT_KEYWORDS = [
   "notebook",
   "thinkpad",
   "latitude",
+  "elitebook",
   "macbook",
   "optiplex",
   "thinkcentre",
   "mini pc",
-  "computador",
-  "placa de video",
+  "zebra",
   "monitor dell",
 ];
 
@@ -55,7 +55,9 @@ const BENCHMARKS = [
   { model_key: "monitor_dell_p2422h", category: "monitor", display_name: "Monitor Dell 24\" IPS Full HD", resale_conservative: 550, aliases: ["dell p2422h", "dell p2419h", "p2422h", "p2419h", "p2417h"] },
   { model_key: "gpu_rtx_3060_12gb", category: "gpu", display_name: "NVIDIA RTX 3060 12GB", resale_conservative: 1350, aliases: ["rtx 3060 12gb", "3060 12gb"] },
   { model_key: "notebook_corporativo_i5_generico", category: "notebook", display_name: "Notebook i5 Corporativo (Estimativa)", resale_conservative: 900, aliases: ["notebook dell i5", "notebook lenovo i5", "notebook hp i5", "notebook acer i5", "notebook samsung i5", "notebook asus i5"] },
-  { model_key: "notebook_corporativo_i7_generico", category: "notebook", display_name: "Notebook i7 Corporativo (Estimativa)", resale_conservative: 1250, aliases: ["notebook dell i7", "notebook lenovo i7", "notebook hp i7", "notebook acer i7"] },
+  { model_key: "notebook_corporativo_i7_generico", category: "notebook", display_name: "Notebook i7 Corporativo / EliteBook Workstation", resale_conservative: 1350, aliases: ["notebook dell i7", "notebook lenovo i7", "notebook hp i7", "notebook acer i7", "hp core i7 elitebook", "elitebook workstation"] },
+  { model_key: "lote_notebook_corporativo_dell_lenovo", category: "notebook", display_name: "Notebook Corporativo Dell / Lenovo (Est. Conservadora)", resale_conservative: 750, aliases: ["notebooks dell", "notebooks lenovo", "notebook acer core i5"] },
+  { model_key: "impressora_termica_zebra_gc420t", category: "automacao_b2b", display_name: "Impressora Térmica Zebra GC420t / ZD220", resale_conservative: 650, aliases: ["zebra gc420t", "zebra zd220", "impressora zebra", "elgin l42"] },
 ];
 
 const GREEN_ZONE_CITIES = {
@@ -71,9 +73,9 @@ const GREEN_ZONE_CITIES = {
 };
 
 const REPAIR_RULES = [
-  ["sem_armazenamento", 180, [/sem\s+(hd|ssd|nvme|disco|armazenamento)/i, /s\/\s*(hd|ssd|nvme)/i, /n[aã]o\s+acompanha\s+(hd|ssd)/i]],
-  ["sem_fonte", 90, [/sem\s+(fonte|carregador|cabo\s+de\s+for[cç]a)/i, /s\/\s*(fonte|carregador)/i, /n[aã]o\s+acompanha\s+(fonte|carregador)/i]],
-  ["sem_ram", 120, [/sem\s+(mem[oó]ria|ram)/i, /s\/\s*(mem[oó]ria|ram)/i]],
+  ["sem_armazenamento", 240, [/sem\s+(hd|ssd|nvme|disco|armazenamento)/i, /s\/\s*(hd|ssd|nvme)/i, /n[aã]o\s+acompanha\s+(hd|ssd)/i]],
+  ["sem_fonte", 95, [/sem\s+(fonte|carregador|cabo\s+de\s+for[cç]a)/i, /s\/\s*(fonte|carregador)/i, /n[aã]o\s+acompanha\s+(fonte|carregador)/i]],
+  ["sem_ram", 220, [/sem\s+(mem[oó]ria|ram)/i, /s\/\s*(mem[oó]ria|ram)/i]],
   ["bateria_viciada", 180, [/bateria\s+(viciada|ruim|inchada|n[aã]o\s+segura|descarregada|danificada)/i, /sem\s+bateria/i]],
   ["teclado_defeito", 140, [/teclado\s+(defeito|danificado|falhando|faltando)/i, /teclas?\s+(faltando|quebrada|solta)/i]],
   ["tela_defeito", 450, [/tela\s+(trincada|quebrada|manchada|listrada|danificada|defeito)/i, /display\s+(quebrado|trincado|danificado)/i]],
@@ -82,7 +84,7 @@ const REPAIR_RULES = [
 const RED_FLAG_RULES = [
   ["APENAS_PJ", "Edital restrito a CNPJ / Pessoa Jurídica", true, [/(apenas|somente|exclusiv[oa]\s+para)\s+(pj|cnpj|pessoa\s+jur[ií]dica)/i, /n[aã]o\s+aceita\s+(pf|cpf|pessoa\s+f[ií]sica)/i]],
   ["BLOQUEIO_ICLOUD_MDM", "Risco de bloqueio iCloud / MDM / BIOS / Conta Google", true, [/icloud/i, /\bmdm\b/i, /conta\s+google/i, /bloqueio\s+de\s+(bios|ativa[cç][aã]o|empresa)/i, /bios\s+(com\s+senha|travada|bloqueada)/i, /computrace/i]],
-  ["SUCATA_IRRECUPERAVEL", "Classificado como sucata / sem aproveitamento / sem placa-mãe", true, [/\bsucata\b/i, /sem\s+aproveitamento/i, /irrecuper[aá]vel/i, /sem\s+placa[\s-]?m[aã]e/i]],
+  ["SUCATA_IRRECUPERAVEL", "Classificado como sucata / sem aproveitamento / sem placa-mãe", true, [/(?<!caracterizar\s)\bsucata(s)?\b/i, /sem\s+aproveitamento/i, /irrecuper[aá]vel/i, /sem\s+placa[\s-]?m[aã]e/i]],
   ["RECEITA_FEDERAL_PF", "Receita Federal: arrematação via CPF proíbe revenda comercial", true, [/receita\s+federal/i, /e-?cac/i]],
   ["TELA_QUEBRADA", "Menção a tela/display danificado", false, [/tela\s+(trincada|quebrada|danificada)/i, /display\s+(quebrado|trincado)/i]],
   ["HARDWARE_ANTIGO", "Hardware antigo (1ª–7ª ger / Celeron / Pentium / DDR3)", false, [/\b(celeron|pentium|atom|core\s*2\s*duo|core\s*2\s*quad|dual\s*core)\b/i, /\bddr3\b/i, /\b(5742|5470|5480|3480|e5440|e5450|e5470|e6410|e6430|640\s*g1|650\s*g2|840\s*g3|8540w|t430|t440|t450|t460|t470)\b/i, /i[357][\s-]?[234567][0-9]{3}[umhq]?\b/i, /\b[1-7][ªa]\s*ger/i]],
@@ -366,7 +368,7 @@ async function fetchSuperbidLots(keywords) {
         url.searchParams.set("searchType", "opened");
         url.searchParams.set("keyword", kw);
         url.searchParams.set("orderBy", "endDate:asc");
-        url.searchParams.set("pageSize", "25");
+        url.searchParams.set("pageSize", "80");
         url.searchParams.set("pageNumber", "1");
         const r = await fetch(url.toString(), {
           headers: {
