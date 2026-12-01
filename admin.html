@@ -189,6 +189,12 @@
                     <kbd class="hidden 2xl:inline-block text-[9px] bg-black/40 border border-zinc-800 text-zinc-500 px-1 py-0.2 font-mono group-hover:border-zinc-700">Alt+7</kbd>
                 </button>
 
+                <button onclick="switchTab('sniper')" id="tab-btn-sniper" class="tab-btn px-3 sm:px-3.5 py-2.5 min-h-[44px] text-zinc-400 hover:text-white border-b-2 border-transparent flex items-center gap-1.5 whitespace-nowrap transition-colors group flex-shrink-0 cursor-pointer">
+                    <i data-lucide="crosshair" class="w-4 h-4 shrink-0 text-brand"></i>
+                    <span>8. Radar Sniper</span>
+                    <kbd class="hidden 2xl:inline-block text-[9px] bg-black/40 border border-zinc-800 text-zinc-500 px-1 py-0.2 font-mono group-hover:border-zinc-700">Alt+8</kbd>
+                </button>
+
                 <button type="button" onclick="openNocControlPlane()" id="tab-btn-noc" class="px-3 sm:px-3.5 py-2.5 min-h-[44px] text-amber-300 bg-zinc-900 hover:bg-zinc-800 border-b-2 border-amber-500 font-mono text-xs font-bold uppercase flex items-center gap-1.5 whitespace-nowrap transition-colors flex-shrink-0 cursor-pointer">
                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <i data-lucide="server" class="w-4 h-4 shrink-0"></i>
@@ -1834,6 +1840,377 @@
 
             </div>
 
+            <!-- ============================================================= -->
+            <!-- 8. ABA: RADAR SNIPER & GESTÃO DE ARBITRAGEM DE HARDWARE       -->
+            <!-- ============================================================= -->
+            <div id="tab-content-sniper" class="tab-content hidden space-y-6">
+                <style id="sniper-module-css">
+                    #tab-content-sniper .sn-box { background:#000000; border:2px solid #27272a; box-shadow:6px 6px 0px 0px rgba(39,39,42,0.55); padding:18px; }
+                    #tab-content-sniper .sn-box-brand { background:#09090b; border:2px solid #ccff00; box-shadow:6px 6px 0px 0px rgba(204,255,0,0.22); padding:18px; }
+                    #tab-content-sniper .sn-grid-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+                    #tab-content-sniper .sn-grid-goals { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+                    #tab-content-sniper .sn-grid-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; align-items:end; }
+                    #tab-content-sniper .sn-grid-lots { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:16px; }
+                    #tab-content-sniper .sn-two-col { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; }
+                    #tab-content-sniper .sn-input { width:100%; background:#09090b; color:#fff; border:2px solid #27272a; padding:9px 11px; font-size:0.86rem; }
+                    #tab-content-sniper .sn-input:focus { border-color:#ccff00; outline:none; }
+                    #tab-content-sniper .sn-label { display:block; font-family:'JetBrains Mono',monospace; font-size:0.68rem; text-transform:uppercase; color:#a1a1aa; margin-bottom:5px; letter-spacing:0.06em; }
+                    #tab-content-sniper .sn-subbtn { background:#09090b; color:#a1a1aa; border:2px solid #27272a; padding:9px 14px; font-family:'JetBrains Mono',monospace; font-size:0.74rem; font-weight:700; text-transform:uppercase; cursor:pointer; }
+                    #tab-content-sniper .sn-subbtn:hover { border-color:#ccff00; color:#ccff00; }
+                    #tab-content-sniper .sn-subbtn.sn-active { background:#ccff00; color:#000; border-color:#ccff00; }
+                    #tab-content-sniper .sn-tag { font-family:'JetBrains Mono',monospace; font-size:0.66rem; font-weight:800; text-transform:uppercase; padding:2px 7px; border:1px solid currentColor; display:inline-block; }
+                    #tab-content-sniper .sn-tag-opp { color:#ccff00; background:rgba(204,255,0,0.12); }
+                    #tab-content-sniper .sn-tag-obs { color:#f59e0b; background:rgba(245,158,11,0.14); }
+                    #tab-content-sniper .sn-tag-red { color:#ef4444; background:rgba(239,68,68,0.14); }
+                    #tab-content-sniper .sn-tag-green { color:#22c55e; background:rgba(34,197,94,0.12); }
+                    #tab-content-sniper .sn-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:#09090b; border:2px solid #1f1f23; padding:10px; }
+                    #tab-content-sniper .sn-track { height:12px; background:#18181b; border:2px solid #27272a; overflow:hidden; }
+                    #tab-content-sniper .sn-fill { height:100%; background:#ccff00; transition:width 0.35s ease; }
+                    #tab-content-sniper .sn-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+                    #tab-content-sniper .sn-table th, #tab-content-sniper .sn-table td { border-bottom:1px solid #27272a; padding:9px 10px; text-align:left; }
+                    #tab-content-sniper .sn-table th { font-family:'JetBrains Mono',monospace; font-size:0.68rem; text-transform:uppercase; color:#ccff00; background:#09090b; }
+                    #tab-content-sniper .sn-panel { display:none; }
+                    #tab-content-sniper .sn-panel.sn-visible { display:block; }
+                </style>
+
+                <!-- Cabeçalho do Módulo -->
+                <div class="sn-box-brand flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="font-mono text-[10px] text-brand font-bold uppercase tracking-widest block">[ IF TECH // ARBITRAGEM DE HARDWARE • TAXAS 2026 • ZERO MELI ]</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-white uppercase tracking-tight mt-1">Radar Sniper &amp; Gestão de Leilões</h2>
+                        <p class="text-xs text-zinc-400 font-mono mt-1">Cron nuvem 09h30 (GitHub Actions) + Disparo manual a qualquer hora na Vercel (/api/sniper-scan)</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="sniper-sync-badge" class="font-mono text-[11px] px-3 py-1.5 bg-black border border-zinc-700 text-zinc-300 uppercase">⏳ Carregando...</span>
+                        <button type="button" onclick="sniperToggleTelegramConfig()" class="sn-subbtn">✈ Config Telegram</button>
+                        <button type="button" onclick="initSniperModule()" class="sn-subbtn">↻ Sincronizar</button>
+                    </div>
+                </div>
+
+                <!-- Config Telegram Colapsável (Opcional) -->
+                <div id="sniper-tg-config" class="hidden sn-box">
+                    <div class="sn-grid-form">
+                        <div>
+                            <label class="sn-label">Telegram Bot Token (@BotFather)</label>
+                            <input type="text" id="sniper-tg-token" class="sn-input font-mono" placeholder="Opcional se já estiver nas Env Vars da Vercel" />
+                        </div>
+                        <div>
+                            <label class="sn-label">Telegram Chat ID (@userinfobot)</label>
+                            <input type="text" id="sniper-tg-chat" class="sn-input font-mono" placeholder="Ex: 123456789" />
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="sniperSaveTelegramConfig()" class="btn-brutal-primary px-4 py-2.5 text-xs">Salvar Config</button>
+                            <button type="button" onclick="sniperToggleTelegramConfig()" class="sn-subbtn">Fechar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPIs + Metas 2027 -->
+                <div class="sn-grid-kpi font-mono">
+                    <div class="sn-box">
+                        <span class="sn-label">Caixa Livre Disponível</span>
+                        <div id="sniper-kpi-cash" class="text-2xl font-black text-brand">R$ 0,00</div>
+                        <span class="text-[11px] text-zinc-500">Pronto p/ lances ou reserva</span>
+                    </div>
+                    <div class="sn-box">
+                        <span class="sn-label">Capital em Estoque</span>
+                        <div id="sniper-kpi-stock" class="text-2xl font-black text-white">R$ 0,00</div>
+                        <span id="sniper-kpi-stock-count" class="text-[11px] text-zinc-500">0 equipamentos ativos</span>
+                    </div>
+                    <div class="sn-box">
+                        <span class="sn-label">Patrimônio Operacional</span>
+                        <div id="sniper-kpi-equity" class="text-2xl font-black text-cyan-400">R$ 0,00</div>
+                        <span id="sniper-kpi-pending" class="text-[11px] text-zinc-500">A liberar: R$ 0,00</span>
+                    </div>
+                    <div class="sn-box">
+                        <span class="sn-label">Lucro Líquido (Arbitragem)</span>
+                        <div id="sniper-kpi-profit" class="text-2xl font-black text-green-400">R$ 0,00</div>
+                        <span id="sniper-kpi-roi" class="text-[11px] text-zinc-500">0 vendas • ROI médio 0,0%</span>
+                    </div>
+                </div>
+
+                <div id="sniper-goals-strip" class="sn-box-brand sn-grid-goals"></div>
+
+                <!-- Sub-abas do Módulo Sniper -->
+                <div class="flex flex-wrap gap-2 border-b-2 border-zinc-800 pb-3">
+                    <button type="button" id="sniper-subbtn-radar" onclick="sniperSwitchSubTab('radar')" class="sn-subbtn sn-active">⚡ 1. Radar Sniper (Ao Vivo)</button>
+                    <button type="button" id="sniper-subbtn-eval" onclick="sniperSwitchSubTab('eval')" class="sn-subbtn">🧮 2. Avaliador Rápido</button>
+                    <button type="button" id="sniper-subbtn-bench" onclick="sniperSwitchSubTab('bench')" class="sn-subbtn">🔧 3. Bancada &amp; Anúncios</button>
+                    <button type="button" id="sniper-subbtn-finance" onclick="sniperSwitchSubTab('finance')" class="sn-subbtn">💰 4. Vendas &amp; Caixa</button>
+                </div>
+
+                <!-- SUB-ABA 1: RADAR SNIPER -->
+                <div id="sniper-panel-radar" class="sn-panel sn-visible space-y-4">
+                    <div class="sn-box space-y-3">
+                        <div class="font-mono text-xs font-black uppercase text-brand">⚡ Disparo Sob Demanda — Superbid Exchange (SOLO / SOLD / NEXT / PESTANA)</div>
+                        <div class="sn-grid-form">
+                            <div>
+                                <label class="sn-label">Raio Geográfico (Bragança Pta)</label>
+                                <select id="sniper-zone" class="sn-input">
+                                    <option value="sp_mg" selected>SP e Sul de MG (Verde + Amarela)</option>
+                                    <option value="verde">Somente Zona Verde (até ~90 min)</option>
+                                    <option value="todos">Brasil Todo</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="sn-label">Orçamento Máx. Lance (R$)</label>
+                                <input type="number" id="sniper-max-bid" class="sn-input font-mono" value="3000" step="100" />
+                            </div>
+                            <div>
+                                <label class="sn-label">Fecha em até (horas)</label>
+                                <input type="number" id="sniper-max-hours" class="sn-input font-mono" placeholder="Vazio = todos" />
+                            </div>
+                            <div>
+                                <label class="sn-label">Máx. Máquinas / Lote</label>
+                                <input type="number" id="sniper-max-qty" class="sn-input font-mono" value="15" min="1" max="50" />
+                            </div>
+                            <div>
+                                <label class="sn-label">Palavras-chave (opcional)</label>
+                                <input type="text" id="sniper-keywords" class="sn-input" placeholder="notebook,thinkpad,latitude..." />
+                            </div>
+                            <div>
+                                <button type="button" id="sniper-run-btn" onclick="sniperRunScanNow()" class="btn-brutal-primary w-full py-2.5 text-xs">
+                                    ⚡ RODAR SNIPER AGORA
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-4 font-mono text-xs text-zinc-400 pt-1">
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="sniper-no-old" checked class="accent-brand" /> Ocultar hardware antigo (1ª–7ª ger / Celeron)</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="sniper-clear-old" checked class="accent-brand" /> Substituir lista antiga</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="sniper-notify-tg" class="accent-brand" /> Disparar Top 5 no Telegram</label>
+                        </div>
+                        <div id="sniper-stats-line" class="font-mono text-xs text-cyan-400"></div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="sniper-lf-all" onclick="sniperSetLotFilter('all')" class="sn-subbtn sn-active">Todos (<span id="sniper-cnt-all">0</span>)</button>
+                            <button type="button" id="sniper-lf-verde" onclick="sniperSetLotFilter('verde')" class="sn-subbtn">📍 Zona Verde (<span id="sniper-cnt-verde">0</span>)</button>
+                            <button type="button" id="sniper-lf-opp" onclick="sniperSetLotFilter('opp')" class="sn-subbtn">🟢 Oportunidades (<span id="sniper-cnt-opp">0</span>)</button>
+                        </div>
+                        <input type="text" id="sniper-lot-search" oninput="sniperRenderLots()" class="sn-input" style="max-width:280px;" placeholder="Filtrar por modelo ou cidade..." />
+                    </div>
+
+                    <div id="sniper-lot-grid" class="sn-grid-lots"></div>
+                </div>
+
+                <!-- SUB-ABA 2: AVALIADOR RÁPIDO -->
+                <div id="sniper-panel-eval" class="sn-panel">
+                    <div class="sn-two-col">
+                        <div class="sn-box space-y-3">
+                            <div class="font-mono text-xs font-black uppercase text-brand">🧮 Avaliador de Lote Avulso (Sodré, Milan, Freitas, Superbid)</div>
+                            <form onsubmit="sniperEvalManual(event)" class="space-y-3">
+                                <div class="sn-grid-form">
+                                    <div>
+                                        <label class="sn-label">Leiloeiro</label>
+                                        <select id="sniper-e-source" class="sn-input">
+                                            <option value="superbid">Superbid / Sold</option>
+                                            <option value="sodre">Sodré Santoro</option>
+                                            <option value="milan">Milan Leilões</option>
+                                            <option value="freitas">Freitas Leiloeiro</option>
+                                            <option value="manual">Outro / Manual</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="sn-label">Cidade - UF de Retirada</label>
+                                        <input type="text" id="sniper-e-city" class="sn-input" value="Guarulhos - SP" required />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="sn-label">Título do Lote</label>
+                                    <input type="text" id="sniper-e-title" class="sn-input" required placeholder="Ex: Lote 03 Notebooks Dell Latitude 5420 i5 11a sem SSD" />
+                                </div>
+                                <div>
+                                    <label class="sn-label">Descrição / Observações do Edital</label>
+                                    <textarea id="sniper-e-desc" rows="3" class="sn-input" placeholder="Cole detalhes, defeitos citados, se exige CNPJ..."></textarea>
+                                </div>
+                                <div class="sn-grid-form">
+                                    <div>
+                                        <label class="sn-label">Lance Atual (R$)</label>
+                                        <input type="number" id="sniper-e-bid" class="sn-input font-mono" value="2000" step="10" required />
+                                    </div>
+                                    <div>
+                                        <label class="sn-label">Qtd (vazio = auto)</label>
+                                        <input type="number" id="sniper-e-qty" class="sn-input font-mono" placeholder="Auto" />
+                                    </div>
+                                    <div>
+                                        <label class="sn-label">Revenda Unit. (vazio = auto)</label>
+                                        <input type="number" id="sniper-e-unit" class="sn-input font-mono" placeholder="Benchmark" />
+                                    </div>
+                                    <div>
+                                        <label class="sn-label">Taxa Admin (%)</label>
+                                        <input type="number" id="sniper-e-admin" class="sn-input font-mono" value="5" step="0.5" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="sn-label">URL do Lote (opcional)</label>
+                                    <input type="url" id="sniper-e-url" class="sn-input" placeholder="https://..." />
+                                </div>
+                                <div class="flex flex-wrap gap-4 font-mono text-xs text-zinc-400">
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="sniper-e-shipping" /> Aceita envio/transportadora</label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="sniper-e-save" checked /> Salvar na Watchlist</label>
+                                </div>
+                                <button type="submit" class="btn-brutal-primary w-full py-2.5 text-xs">🧮 CALCULAR LANCE TETO SEGURO</button>
+                            </form>
+                        </div>
+
+                        <div id="sniper-eval-output" class="sn-box">
+                            <div class="font-mono text-xs font-black uppercase text-brand mb-3">📊 Resultado da Análise</div>
+                            <div class="text-xs font-mono text-zinc-400 border-2 border-dashed border-zinc-800 p-8 text-center">
+                                Preencha os campos ao lado para calcular o Lance Teto Seguro (já com 5% leiloeiro + taxa admin + SSD/reparo + 15% buffer risco + 30% margem) e os preços exatos para OLX Pay (0%) e Shopee (14% + R$ 26).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-ABA 3: BANCADA & ANÚNCIOS -->
+                <div id="sniper-panel-bench" class="sn-panel space-y-4">
+                    <div class="sn-box space-y-3">
+                        <div class="font-mono text-xs font-black uppercase text-brand">🔧 Cadastrar Equipamento Arrematado na Bancada</div>
+                        <form onsubmit="sniperAddInventory(event)" class="space-y-3">
+                            <div class="sn-grid-form">
+                                <div>
+                                    <label class="sn-label">Modelo</label>
+                                    <input type="text" id="sniper-i-model" class="sn-input" required placeholder="Ex: ThinkPad T14 Gen 2 i5 11ª" />
+                                </div>
+                                <div>
+                                    <label class="sn-label">Nº Série / Service Tag</label>
+                                    <input type="text" id="sniper-i-serial" class="sn-input font-mono" placeholder="Ex: PF3ABC99" />
+                                </div>
+                                <div>
+                                    <label class="sn-label">Custo Arremate Unit. (R$)</label>
+                                    <input type="number" id="sniper-i-cost" class="sn-input font-mono" step="0.01" required placeholder="1150" />
+                                </div>
+                                <div>
+                                    <label class="sn-label">Peças / SSD / Fonte (R$)</label>
+                                    <input type="number" id="sniper-i-parts" class="sn-input font-mono" step="0.01" value="0" />
+                                </div>
+                                <div>
+                                    <label class="sn-label">Embalagem / Pasta (R$)</label>
+                                    <input type="number" id="sniper-i-pack" class="sn-input font-mono" step="0.01" value="35" />
+                                </div>
+                                <div>
+                                    <label class="sn-label">Saúde da Bateria</label>
+                                    <input type="text" id="sniper-i-bat" class="sn-input" placeholder="Ex: 86%" />
+                                </div>
+                            </div>
+                            <div class="sn-grid-form">
+                                <div style="grid-column: span 2;">
+                                    <label class="sn-label">Observações Estéticas Reais</label>
+                                    <input type="text" id="sniper-i-notes" class="sn-input" placeholder="Ex: Tela perfeita, marcas leves na tampa" />
+                                </div>
+                                <div>
+                                    <button type="submit" class="btn-brutal-primary w-full py-2.5 text-xs">+ CADASTRAR SKU</button>
+                                </div>
+                            </div>
+                            <label class="flex items-center gap-2 font-mono text-xs text-zinc-400 cursor-pointer">
+                                <input type="checkbox" id="sniper-i-debit" checked /> Debitar custo total do Caixa Livre automaticamente
+                            </label>
+                        </form>
+                    </div>
+
+                    <div class="sn-box">
+                        <div class="font-mono text-xs font-black uppercase text-brand mb-3">📦 Estoque da Bancada &amp; Gerador de Anúncios (OLX / Shopee / Facebook / Vitrine)</div>
+                        <div id="sniper-inventory-table" class="overflow-x-auto"></div>
+                    </div>
+                </div>
+
+                <!-- SUB-ABA 4: VENDAS & CAIXA -->
+                <div id="sniper-panel-finance" class="sn-panel space-y-4">
+                    <div class="sn-two-col">
+                        <div class="sn-box space-y-3">
+                            <div class="font-mono text-xs font-black uppercase text-brand">✅ Registrar Venda (Cálculo Automático Taxas 2026)</div>
+                            <form onsubmit="sniperRecordSale(event)" class="space-y-3">
+                                <div>
+                                    <label class="sn-label">Equipamento (SKU)</label>
+                                    <select id="sniper-v-sku" class="sn-input font-mono" required></select>
+                                </div>
+                                <div class="sn-grid-form">
+                                    <div>
+                                        <label class="sn-label">Canal (Compliance: Zero Meli)</label>
+                                        <select id="sniper-v-channel" onchange="sniperPreviewSaleFee()" class="sn-input">
+                                            <option value="olx_pay">OLX Pay Padrão (0%)</option>
+                                            <option value="olx_frete_gratis">OLX Frete Grátis (R$ 29,90)</option>
+                                            <option value="olx_sem_juros">OLX Sem Juros (5% + R$ 29,90)</option>
+                                            <option value="shopee">Shopee CPF (14% + R$ 26,00)</option>
+                                            <option value="facebook">Facebook / Pix Local (0%)</option>
+                                            <option value="vitrine">Vitrine IF Tech (/vitrine — 0%)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="sn-label">Preço Bruto Vendido (R$)</label>
+                                        <input type="number" id="sniper-v-price" oninput="sniperPreviewSaleFee()" class="sn-input font-mono" step="0.01" required placeholder="1950" />
+                                    </div>
+                                </div>
+                                <div class="sn-grid-form">
+                                    <div>
+                                        <label class="sn-label">Custo Extra (Uber/Envio R$)</label>
+                                        <input type="number" id="sniper-v-extra" class="sn-input font-mono" step="0.01" value="0" />
+                                    </div>
+                                    <label class="flex items-center gap-2 font-mono text-xs text-brand cursor-pointer py-2">
+                                        <input type="checkbox" id="sniper-v-received" checked /> Saldo já liberado no caixa
+                                    </label>
+                                </div>
+                                <div id="sniper-v-preview" class="font-mono text-xs text-cyan-400"></div>
+                                <button type="submit" class="btn-brutal-primary w-full py-2.5 text-xs">✅ CONFIRMAR VENDA &amp; ATUALIZAR METAS</button>
+                            </form>
+                        </div>
+
+                        <div class="sn-box space-y-3">
+                            <div class="font-mono text-xs font-black uppercase text-brand">💵 Lançar Aporte ou Saída no Caixa (RX 7600, PC i5, Meli...)</div>
+                            <form onsubmit="sniperAddCash(event)" class="space-y-3">
+                                <div class="sn-grid-form">
+                                    <div>
+                                        <label class="sn-label">Tipo</label>
+                                        <select id="sniper-c-kind" class="sn-input">
+                                            <option value="aporte">Aporte (+) — Venda pessoal / Sobra Meli / Bônus</option>
+                                            <option value="compra_pecas">Compra de Peças / Insumos (-)</option>
+                                            <option value="meta_compra">Compra de Meta (-) — V9 Max / DL 160</option>
+                                            <option value="retirada">Retirada Pessoal (-)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="sn-label">Valor (R$)</label>
+                                        <input type="number" id="sniper-c-amount" class="sn-input font-mono" step="0.01" required placeholder="2000" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="sn-label">Descrição</label>
+                                    <input type="text" id="sniper-c-desc" class="sn-input" required placeholder="Ex: Venda RX 7600 8GB" />
+                                </div>
+                                <button type="submit" class="btn-brutal-primary w-full py-2.5 text-xs">+ REGISTRAR NO CAIXA</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="sn-two-col">
+                        <div class="sn-box">
+                            <div class="font-mono text-xs font-black uppercase text-brand mb-3">📈 Histórico de Vendas &amp; ROI</div>
+                            <div id="sniper-sales-table" class="overflow-x-auto"></div>
+                        </div>
+                        <div class="sn-box">
+                            <div class="font-mono text-xs font-black uppercase text-brand mb-3">🧾 Extrato de Caixa</div>
+                            <div id="sniper-cash-table" class="overflow-x-auto"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODAL DE COPY PRONTA (3 CANAIS) -->
+                <div id="sniper-copy-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+                    <div class="bg-black border-2 border-brand max-w-3xl w-full max-h-[88vh] overflow-y-auto p-5 space-y-3 shadow-[8px_8px_0px_0px_rgba(204,255,0,0.25)]">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+                            <h3 id="sniper-modal-title" class="font-mono text-sm font-black uppercase text-brand">ANÚNCIOS PRONTOS</h3>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="sniperCopyModalContent()" class="btn-brutal-primary px-3 py-1.5 text-xs">📋 COPIAR TUDO</button>
+                                <button type="button" onclick="sniperCloseCopyModal()" class="sn-subbtn">FECHAR ✕</button>
+                            </div>
+                        </div>
+                        <div id="sniper-modal-warn" class="font-mono text-xs"></div>
+                        <pre id="sniper-modal-body" class="bg-zinc-950 border-2 border-zinc-800 p-4 font-mono text-xs text-zinc-200 whitespace-pre-wrap"></pre>
+                    </div>
+                </div>
+            </div>
+
     </main>
 
     <!-- MODAL DE DETALHES & GESTÃO DA OS (AÇÕES DE BANCADA) -->
@@ -3144,8 +3521,8 @@
             'clients',   // 4: Clientes & CRM
             'software',  // 5: Projetos Software (50/50)
             'msp',       // 6: Contratos MSP & MRR
-            'sniper',    // 7: Radar Sniper
-            'financial'  // 8: DRE & Faturamento
+            'financial', // 7: DRE & Faturamento
+            'sniper'     // 8: Radar Sniper (Leilões & Arbitragem)
         ];
 
         function isInputFocused() {
@@ -3357,6 +3734,9 @@
 
             if (tabId === 'financial') {
                 if (typeof renderFinancialDashboard === 'function') renderFinancialDashboard(currentWorkOrders);
+            }
+            if (tabId === 'sniper') {
+                if (typeof initSniperModule === 'function') initSniperModule();
             }
 
             if (window.lucide) lucide.createIcons();
@@ -10695,6 +11075,746 @@ Informe o laudo técnico ou diagnóstico do serviço realizado na OS #${formatOS
             currentInventoryProducts = currentInventoryProducts.filter(p => p.sku !== sku);
             saveInventoryStorage();
             renderVitrineAdminGrid();
+        }
+
+        // =====================================================================
+        // 8. MÓDULO RADAR SNIPER & ARBITRAGEM DE HARDWARE (IF TECH // 2026)
+        // =====================================================================
+        const SNIPER_LS_KEY = 'iftech_radar_sniper_v1';
+        const SNIPER_TG_KEY = 'iftech_radar_sniper_tg_v1';
+        const SNIPER_GOALS_2027 = [
+            { key: 'reserva_giro', label: 'Capital de Giro Mínimo', target: 5000, deadline: 'Fev/2027' },
+            { key: 'v9_max', label: 'Bicicleta Elétrica V9 Max 1000W (à vista)', target: 6700, deadline: '01/04/2027' },
+            { key: 'haojue_dl160', label: 'Haojue DL 160 0km Emplacada (à vista)', target: 24000, deadline: 'Set/2027' }
+        ];
+        const SNIPER_BENCHMARKS = [
+            { key: 'thinkpad_t480', name: 'Lenovo ThinkPad T480 (i5 8ª)', resale: 1150, aliases: ['thinkpad t480', 'lenovo t480', 't480'] },
+            { key: 'thinkpad_t490', name: 'Lenovo ThinkPad T490 (i5 8ª)', resale: 1300, aliases: ['thinkpad t490', 'lenovo t490', 't490'] },
+            { key: 'thinkpad_t14_g1', name: 'Lenovo ThinkPad T14 Gen 1 (i5 10ª)', resale: 1650, aliases: ['thinkpad t14 gen 1', 'thinkpad t14 g1', 't14 10'] },
+            { key: 'thinkpad_t14_g2', name: 'Lenovo ThinkPad T14 Gen 2 (i5 11ª)', resale: 1950, aliases: ['thinkpad t14 gen 2', 'thinkpad t14 g2', 't14 11', 'thinkpad t14'] },
+            { key: 'thinkpad_l14', name: 'Lenovo ThinkPad L14 (i5 10ª/11ª)', resale: 1550, aliases: ['thinkpad l14', 'lenovo l14', 'l14'] },
+            { key: 'thinkpad_e14', name: 'Lenovo ThinkPad E14 (i5/Ryzen 5)', resale: 1600, aliases: ['thinkpad e14', 'lenovo e14'] },
+            { key: 'latitude_5400', name: 'Dell Latitude 5400 (i5 8ª)', resale: 1100, aliases: ['latitude 5400', 'dell 5400', '5400'] },
+            { key: 'latitude_5410', name: 'Dell Latitude 5410 (i5 10ª)', resale: 1450, aliases: ['latitude 5410', 'dell 5410', '5410'] },
+            { key: 'latitude_5420', name: 'Dell Latitude 5420 (i5 11ª)', resale: 1800, aliases: ['latitude 5420', 'dell 5420', '5420'] },
+            { key: 'latitude_5430', name: 'Dell Latitude 5430 (i5 12ª)', resale: 2200, aliases: ['latitude 5430', 'dell 5430', '5430'] },
+            { key: 'latitude_7420', name: 'Dell Latitude 7420 (i5/i7 11ª)', resale: 2050, aliases: ['latitude 7420', 'dell 7420', '7420'] },
+            { key: 'latitude_3420', name: 'Dell Latitude 3420 (i5 11ª)', resale: 1500, aliases: ['latitude 3420', 'dell 3420', '3420'] },
+            { key: 'vostro_3501', name: 'Dell Vostro/Inspiron 3400/3501/3510 (i5)', resale: 1350, aliases: ['vostro 3400', 'vostro 3510', 'inspiron 3501', 'dell 3501', 'dell 3510', '3501/3510', '3501/3511'] },
+            { key: 'inspiron_3583', name: 'Dell Inspiron 3583 (i5 8ª)', resale: 1100, aliases: ['inspiron 3583', 'dell 3583', '3583 i5'] },
+            { key: 'probook_440_g8', name: 'HP ProBook 440 G8 (i5 11ª)', resale: 1700, aliases: ['probook 440 g8', 'hp 440 g8', '440 g8'] },
+            { key: 'elitebook_840_g8', name: 'HP EliteBook 840 G8 (i5 11ª)', resale: 1950, aliases: ['elitebook 840 g8', 'hp 840 g8', '840 g8'] },
+            { key: 'macbook_m1', name: 'Apple MacBook Air M1', resale: 3400, aliases: ['macbook air m1', 'macbook m1', 'a2337'] },
+            { key: 'macbook_m2', name: 'Apple MacBook Air M2', resale: 4400, aliases: ['macbook air m2', 'macbook m2', 'a2681'] },
+            { key: 'minipc_m720q', name: 'Lenovo ThinkCentre M720q/M70q Tiny', resale: 850, aliases: ['thinkcentre m720q', 'm720q', 'm70q', 'lenovo tiny'] },
+            { key: 'minipc_optiplex', name: 'Dell OptiPlex 3080/3090 Micro', resale: 1000, aliases: ['optiplex 3080', 'optiplex 3090', 'optiplex micro'] },
+            { key: 'rtx_3060_12gb', name: 'NVIDIA RTX 3060 12GB', resale: 1350, aliases: ['rtx 3060 12gb', '3060 12gb'] }
+        ];
+        const SNIPER_GREEN_CITIES = {
+            'braganca paulista': 25, 'atibaia': 45, 'extrema': 45, 'piracaia': 45, 'itatiba': 60,
+            'amparo': 60, 'socorro': 65, 'mairipora': 70, 'louveira': 75, 'vinhedo': 80, 'valinhos': 85,
+            'jundiai': 80, 'campinas': 100, 'paulinia': 105, 'indaiatuba': 110, 'guarulhos': 110,
+            'pouso alegre': 120, 'sao paulo': 130, 'osasco': 140, 'barueri': 145, 'santo andre': 150,
+            'sao bernardo do campo': 150
+        };
+
+        let sniperState = { lots: [], inventory: [], sales: [], cash: [], cloudSync: false };
+        let sniperLotFilter = 'all';
+
+        function sniperBrl(v) {
+            return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function sniperEsc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+            });
+        }
+
+        function sniperNorm(t) {
+            return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+        }
+
+        function sniperNotify(msg, type) {
+            if (typeof showToast === 'function') showToast(msg, type || 'success');
+            else if (typeof showScanNotification === 'function') showScanNotification(msg, type || 'success');
+            else console.log('[SNIPER]', msg);
+        }
+
+        function sniperShopeeFee(price) {
+            if (price <= 0) return 0;
+            if (price < 80) return Math.round((price * 0.20 + Math.min(4, price * 0.5)) * 100) / 100;
+            if (price < 100) return Math.round((price * 0.14 + 16) * 100) / 100;
+            if (price < 200) return Math.round((price * 0.14 + 20) * 100) / 100;
+            return Math.round((price * 0.14 + 26) * 100) / 100;
+        }
+
+        function sniperShopeePriceForNet(targetNet) {
+            if (targetNet <= 0) return 0;
+            const bands = [[200, Infinity, 0.14, 26], [100, 199.99, 0.14, 20], [80, 99.99, 0.14, 16], [0, 79.99, 0.20, 4]];
+            for (const [low, high, pct, fixed] of bands) {
+                const p = (targetNet + fixed) / (1 - pct);
+                if (p >= low && p <= high) return Math.round(p * 100) / 100;
+            }
+            return Math.round(((targetNet + 26) / 0.86) * 100) / 100;
+        }
+
+        function sniperChannelFee(channel, price) {
+            if (channel === 'shopee') return sniperShopeeFee(price);
+            if (channel === 'olx_frete_gratis') return 29.90;
+            if (channel === 'olx_sem_juros') return Math.round((29.90 + price * 0.05) * 100) / 100;
+            return 0;
+        }
+
+        function sniperSaveLocal() {
+            try {
+                localStorage.setItem(SNIPER_LS_KEY, JSON.stringify({
+                    lots: sniperState.lots,
+                    inventory: sniperState.inventory,
+                    sales: sniperState.sales,
+                    cash: sniperState.cash
+                }));
+            } catch (e) {}
+        }
+
+        function sniperLoadLocal() {
+            try {
+                const raw = localStorage.getItem(SNIPER_LS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    sniperState.lots = Array.isArray(parsed.lots) ? parsed.lots : [];
+                    sniperState.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+                    sniperState.sales = Array.isArray(parsed.sales) ? parsed.sales : [];
+                    sniperState.cash = Array.isArray(parsed.cash) ? parsed.cash : [];
+                }
+            } catch (e) {}
+        }
+
+        function sniperGetTelegramConfig() {
+            try {
+                return JSON.parse(localStorage.getItem(SNIPER_TG_KEY) || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function sniperToggleTelegramConfig() {
+            const box = document.getElementById('sniper-tg-config');
+            if (!box) return;
+            box.classList.toggle('hidden');
+            const cfg = sniperGetTelegramConfig();
+            const tokEl = document.getElementById('sniper-tg-token');
+            const chatEl = document.getElementById('sniper-tg-chat');
+            if (tokEl) tokEl.value = cfg.token || '';
+            if (chatEl) chatEl.value = cfg.chat_id || '';
+        }
+
+        function sniperSaveTelegramConfig() {
+            const token = (document.getElementById('sniper-tg-token').value || '').trim();
+            const chat_id = (document.getElementById('sniper-tg-chat').value || '').trim();
+            try { localStorage.setItem(SNIPER_TG_KEY, JSON.stringify({ token, chat_id })); } catch (e) {}
+            document.getElementById('sniper-tg-config').classList.add('hidden');
+            sniperNotify('✓ Configuração do Telegram salva neste navegador!', 'success');
+        }
+
+        function sniperSwitchSubTab(subId) {
+            ['radar', 'eval', 'bench', 'finance'].forEach(function(id) {
+                const p = document.getElementById('sniper-panel-' + id);
+                const b = document.getElementById('sniper-subbtn-' + id);
+                if (p) p.classList.toggle('sn-visible', id === subId);
+                if (b) b.classList.toggle('sn-active', id === subId);
+            });
+        }
+
+        async function initSniperModule() {
+            sniperLoadLocal();
+            const badge = document.getElementById('sniper-sync-badge');
+            const client = getSupabase() || supabaseClient;
+            if (client) {
+                try {
+                    const [rLots, rInv, rSales, rCash] = await Promise.all([
+                        client.from('sniper_auction_lots').select('*').order('est_net_profit', { ascending: false }).limit(80),
+                        client.from('sniper_inventory_items').select('*').order('created_at', { ascending: false }),
+                        client.from('sniper_sales_ledger').select('*').order('sold_at', { ascending: false }),
+                        client.from('sniper_cash_movements').select('*').order('created_at', { ascending: false }).limit(80)
+                    ]);
+                    if (!rLots.error && !rInv.error && !rSales.error && !rCash.error) {
+                        sniperState.lots = rLots.data || [];
+                        sniperState.inventory = rInv.data || [];
+                        sniperState.sales = rSales.data || [];
+                        sniperState.cash = rCash.data || [];
+                        sniperState.cloudSync = true;
+                        sniperSaveLocal();
+                        if (badge) badge.textContent = '🟢 SUPABASE CLOUD SYNC';
+                    } else {
+                        sniperState.cloudSync = false;
+                        if (badge) badge.textContent = '🟡 CACHE LOCAL (Rode migration_sniper_ecosystem.sql p/ nuvem)';
+                    }
+                } catch (e) {
+                    sniperState.cloudSync = false;
+                    if (badge) badge.textContent = '🟡 CACHE LOCAL';
+                }
+            }
+            sniperRenderAll();
+        }
+
+        function sniperComputeSummary() {
+            const cashBalance = sniperState.cash.reduce(function(acc, c) { return acc + Number(c.amount || 0); }, 0);
+            const activeStock = sniperState.inventory.filter(function(i) { return i.status === 'bancada' || i.status === 'anunciado'; });
+            const stockCost = activeStock.reduce(function(acc, i) { return acc + Number(i.total_cost || 0); }, 0);
+            const pendingPayout = sniperState.sales
+                .filter(function(s) { return !s.payout_received_at; })
+                .reduce(function(acc, s) { return acc + (Number(s.gross_sale_price || 0) - Number(s.channel_fee || 0) - Number(s.shipping_packaging_cost || 0)); }, 0);
+            const totalProfit = sniperState.sales.reduce(function(acc, s) { return acc + Number(s.net_profit || 0); }, 0);
+            const avgRoi = sniperState.sales.length
+                ? sniperState.sales.reduce(function(acc, s) { return acc + Number(s.roi_percent || 0); }, 0) / sniperState.sales.length
+                : 0;
+            return {
+                cashBalance,
+                stockCost,
+                stockCount: activeStock.length,
+                pendingPayout,
+                totalEquity: cashBalance + stockCost + pendingPayout,
+                totalSales: sniperState.sales.length,
+                totalProfit,
+                avgRoi
+            };
+        }
+
+        function sniperRenderAll() {
+            const s = sniperComputeSummary();
+            document.getElementById('sniper-kpi-cash').textContent = sniperBrl(s.cashBalance);
+            document.getElementById('sniper-kpi-stock').textContent = sniperBrl(s.stockCost);
+            document.getElementById('sniper-kpi-stock-count').textContent = s.stockCount + ' equipamento(s) em estoque';
+            document.getElementById('sniper-kpi-equity').textContent = sniperBrl(s.totalEquity);
+            document.getElementById('sniper-kpi-pending').textContent = 'A liberar: ' + sniperBrl(s.pendingPayout);
+            document.getElementById('sniper-kpi-profit').textContent = sniperBrl(s.totalProfit);
+            document.getElementById('sniper-kpi-roi').textContent = s.totalSales + ' venda(s) • ROI médio ' + s.avgRoi.toFixed(1) + '%';
+
+            document.getElementById('sniper-goals-strip').innerHTML = SNIPER_GOALS_2027.map(function(g) {
+                const pct = Math.min(100, Math.max(0, (s.totalEquity / g.target) * 100));
+                const falta = Math.max(0, g.target - s.totalEquity);
+                return '<div>' +
+                    '<div class="flex justify-between items-baseline mb-1.5 font-mono text-xs"><span class="font-black text-white uppercase">' + sniperEsc(g.label) + '</span><span class="text-brand font-black">' + pct.toFixed(1) + '%</span></div>' +
+                    '<div class="sn-track"><div class="sn-fill" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+                    '<div class="flex justify-between font-mono text-[11px] text-zinc-400 mt-1"><span>Alvo: ' + sniperBrl(g.target) + ' (' + g.deadline + ')</span><span>' + (falta > 0 ? 'Falta ' + sniperBrl(falta) : 'META BATIDA!') + '</span></div>' +
+                    '</div>';
+            }).join('');
+
+            sniperRenderLots();
+            sniperRenderInventory();
+            sniperRenderFinance();
+        }
+
+        function sniperSetLotFilter(mode) {
+            sniperLotFilter = mode;
+            ['all', 'verde', 'opp'].forEach(function(m) {
+                const btn = document.getElementById('sniper-lf-' + m);
+                if (btn) btn.classList.toggle('sn-active', m === mode);
+            });
+            sniperRenderLots();
+        }
+
+        function sniperRenderLots() {
+            const lots = sniperState.lots || [];
+            document.getElementById('sniper-cnt-all').textContent = lots.length;
+            document.getElementById('sniper-cnt-verde').textContent = lots.filter(function(l) { return l.pickup_zone === 'verde'; }).length;
+            document.getElementById('sniper-cnt-opp').textContent = lots.filter(function(l) { return l.verdict === 'OPORTUNIDADE'; }).length;
+
+            const q = (document.getElementById('sniper-lot-search').value || '').toLowerCase().trim();
+            const filtered = lots.filter(function(l) {
+                if (sniperLotFilter === 'verde' && l.pickup_zone !== 'verde') return false;
+                if (sniperLotFilter === 'opp' && l.verdict !== 'OPORTUNIDADE') return false;
+                if (q && !(String(l.title || '') + ' ' + String(l.city_state || '') + ' ' + String(l.source || '')).toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            const grid = document.getElementById('sniper-lot-grid');
+            if (!filtered.length) {
+                grid.innerHTML = '<div class="sn-box font-mono text-xs text-zinc-400 text-center" style="grid-column:1/-1;padding:32px;">Nenhum lote neste filtro. Clique em <b class="text-brand">⚡ RODAR SNIPER AGORA</b> acima para varrer a Superbid Exchange ao vivo.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(function(l) {
+                const vCls = l.verdict === 'OPORTUNIDADE' ? 'sn-tag-opp' : (l.verdict === 'OBSERVAR' ? 'sn-tag-obs' : 'sn-tag-red');
+                const zCls = l.pickup_zone === 'verde' ? 'sn-tag-green' : (l.pickup_zone === 'amarela' ? 'sn-tag-obs' : 'sn-tag-red');
+                const teto = Number(l.max_safe_bid || 0) > 0 ? sniperBrl(l.max_safe_bid) : 'Avaliar manual';
+                const lucro = Number(l.est_resale_total || 0) > 0 ? sniperBrl(l.est_net_profit) : 'Manual';
+                const flags = (Array.isArray(l.red_flags) ? l.red_flags : []).map(function(f) {
+                    return '<span class="sn-tag sn-tag-red">⚠ ' + sniperEsc(f.code) + '</span>';
+                }).join(' ');
+                const specs = l.extracted_specs || {};
+                const scoreTxt = specs.sniper_score ? ' • Score ' + specs.sniper_score : '';
+                const bidsTxt = specs.total_bids !== undefined ? ' • Lances: ' + specs.total_bids : '';
+
+                return '<article class="sn-box flex flex-col gap-2.5">' +
+                    '<div class="flex flex-wrap items-center gap-1.5">' +
+                        '<span class="sn-tag ' + vCls + '">' + sniperEsc(l.verdict) + '</span>' +
+                        '<span class="sn-tag ' + zCls + '">ZONA ' + sniperEsc(l.pickup_zone) + '</span>' +
+                        '<span class="font-mono text-[10px] text-zinc-500 ml-auto">' + sniperEsc((l.closes_at || '').slice(0, 16)) + '</span>' +
+                    '</div>' +
+                    '<h3 class="text-sm font-black text-white leading-snug">' + sniperEsc(l.title) + '</h3>' +
+                    '<div class="font-mono text-[11px] text-cyan-400">' + sniperEsc(l.source) + ' • ' + sniperEsc(l.city_state) + ' • ' + (l.quantity || 1) + 'x' + bidsTxt + scoreTxt + '</div>' +
+                    (l.raw_description ? '<p class="text-xs text-zinc-400 leading-relaxed">' + sniperEsc(String(l.raw_description).slice(0, 180)) + '...</p>' : '') +
+                    (flags ? '<div class="flex flex-wrap gap-1.5">' + flags + '</div>' : '') +
+                    '<div class="sn-metrics font-mono">' +
+                        '<div><span class="block text-[10px] text-zinc-500">ATUAL</span><strong class="text-xs text-white">' + sniperBrl(l.current_bid) + '</strong></div>' +
+                        '<div><span class="block text-[10px] text-zinc-500">TETO SEGURO</span><strong class="text-xs text-brand">' + teto + '</strong></div>' +
+                        '<div><span class="block text-[10px] text-zinc-500">LUCRO EST.</span><strong class="text-xs text-green-400">' + lucro + '</strong></div>' +
+                    '</div>' +
+                    '<div class="flex gap-2 mt-auto pt-1">' +
+                        (l.url ? '<a href="' + sniperEsc(l.url) + '" target="_blank" rel="noopener noreferrer" class="btn-brutal-primary flex-1 py-2 text-center text-xs">Abrir na Superbid ↗</a>' : '') +
+                        '<button type="button" onclick="sniperDeleteLot(\'' + sniperEsc(l.id) + '\')" class="sn-subbtn text-red-400">✕</button>' +
+                    '</div>' +
+                '</article>';
+            }).join('');
+        }
+
+        async function sniperRunScanNow() {
+            const btn = document.getElementById('sniper-run-btn');
+            const statsEl = document.getElementById('sniper-stats-line');
+            btn.disabled = true;
+            btn.textContent = '⏳ VARRENDO SUPERBID AO VIVO...';
+            try {
+                const client = getSupabase() || supabaseClient;
+                let token = '';
+                if (client && client.auth) {
+                    const sess = await client.auth.getSession();
+                    token = (sess && sess.data && sess.data.session && sess.data.session.access_token) || '';
+                }
+                if (!token) throw new Error('Sessão Supabase não encontrada. Faça login em /app primeiro.');
+
+                const tgCfg = sniperGetTelegramConfig();
+                const resp = await fetch('/api/sniper-scan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({
+                        zone: document.getElementById('sniper-zone').value,
+                        max_bid: document.getElementById('sniper-max-bid').value,
+                        max_hours: document.getElementById('sniper-max-hours').value,
+                        max_qty: document.getElementById('sniper-max-qty').value,
+                        keywords: document.getElementById('sniper-keywords').value,
+                        no_old: document.getElementById('sniper-no-old').checked,
+                        notify: document.getElementById('sniper-notify-tg').checked,
+                        telegram_token: tgCfg.token || '',
+                        telegram_chat_id: tgCfg.chat_id || ''
+                    })
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.error || ('Erro HTTP ' + resp.status));
+
+                const clearOld = document.getElementById('sniper-clear-old').checked;
+                const incoming = data.lots || [];
+                if (clearOld) {
+                    sniperState.lots = incoming;
+                } else {
+                    const byId = {};
+                    sniperState.lots.forEach(function(l) { byId[l.id] = l; });
+                    incoming.forEach(function(l) { byId[l.id] = l; });
+                    sniperState.lots = Object.values(byId);
+                }
+                sniperSaveLocal();
+
+                if (sniperState.cloudSync && client && incoming.length) {
+                    const rows = incoming.slice(0, 50).map(function(l) {
+                        return {
+                            id: l.id, source: l.source, url: l.url, title: l.title,
+                            raw_description: l.raw_description, city_state: l.city_state,
+                            pickup_zone: l.pickup_zone, allows_cpf: l.allows_cpf,
+                            allows_shipping: l.allows_shipping, quantity: l.quantity,
+                            matched_model_key: l.matched_model_key, red_flags: l.red_flags,
+                            extracted_specs: l.extracted_specs, current_bid: l.current_bid,
+                            max_safe_bid: l.max_safe_bid, est_resale_total: l.est_resale_total,
+                            est_repair_cost: l.est_repair_cost, est_pickup_cost: l.est_pickup_cost,
+                            est_net_profit: l.est_net_profit, verdict: l.verdict, status: 'watching',
+                            closes_at: l.closes_at ? String(l.closes_at).slice(0, 19).replace(' ', 'T') + '-03:00' : null,
+                            updated_at: new Date().toISOString()
+                        };
+                    });
+                    if (clearOld) await client.from('sniper_auction_lots').delete().neq('id', '__none__');
+                    await client.from('sniper_auction_lots').upsert(rows, { onConflict: 'id' });
+                }
+
+                const st = data.stats || {};
+                statsEl.textContent = '✔ Varredura concluída: ' + (st.fetched || 0) + ' lotes abertos lidos | ' + (st.opportunities || 0) + ' oportunidades | ' + (st.watch_candidates || 0) + ' para observar | ' + (st.blocked_red_flag || 0) + ' red flags descartadas.' + (data.telegram ? ' | Telegram: ' + data.telegram.message : '');
+                sniperRenderAll();
+                sniperNotify('🎯 Sniper concluído! ' + incoming.length + ' lote(s) filtrado(s).', 'success');
+            } catch (err) {
+                statsEl.textContent = '❌ ' + (err.message || err);
+                sniperNotify('Erro no Sniper: ' + (err.message || err), 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '⚡ RODAR SNIPER AGORA';
+            }
+        }
+
+        async function sniperDeleteLot(lotId) {
+            sniperState.lots = sniperState.lots.filter(function(l) { return l.id !== lotId; });
+            sniperSaveLocal();
+            if (sniperState.cloudSync) {
+                const client = getSupabase() || supabaseClient;
+                if (client) await client.from('sniper_auction_lots').delete().eq('id', lotId);
+            }
+            sniperRenderLots();
+        }
+
+        async function sniperEvalManual(ev) {
+            ev.preventDefault();
+            const source = document.getElementById('sniper-e-source').value;
+            const city = document.getElementById('sniper-e-city').value;
+            const title = document.getElementById('sniper-e-title').value;
+            const desc = document.getElementById('sniper-e-desc').value;
+            const bid = Number(document.getElementById('sniper-e-bid').value || 0);
+            const qtyInput = Number(document.getElementById('sniper-e-qty').value || 0);
+            const unitInput = Number(document.getElementById('sniper-e-unit').value || 0);
+            const adminRate = Number(document.getElementById('sniper-e-admin').value || 5) / 100;
+            const url = (document.getElementById('sniper-e-url').value || '').trim();
+            const allowsShipping = document.getElementById('sniper-e-shipping').checked;
+            const save = document.getElementById('sniper-e-save').checked;
+
+            const fullNorm = sniperNorm(title + ' ' + desc);
+            let qty = qtyInput > 0 ? qtyInput : 1;
+            if (qtyInput <= 0) {
+                const qm = fullNorm.match(/\b(?:lote\s*(?:com|de)?\s*)?0?([1-9][0-9]?)\s*(?:x\b|unid|notebooks?|computadores?|monitores?)/);
+                if (qm) qty = parseInt(qm[1], 10);
+            }
+
+            let zone = 'vermelha';
+            let pickupCost = 0;
+            const cn = sniperNorm(city);
+            for (const cName of Object.keys(SNIPER_GREEN_CITIES)) {
+                if (cn.includes(cName)) { zone = 'verde'; pickupCost = SNIPER_GREEN_CITIES[cName]; break; }
+            }
+            if (zone === 'vermelha' && (/(?:\b|[-/,\s])(sp|mg)\b/.test(cn) || allowsShipping)) {
+                zone = 'amarela';
+                pickupCost = allowsShipping ? 240 : 190;
+            }
+
+            let matched = null;
+            let bestLen = 0;
+            SNIPER_BENCHMARKS.forEach(function(bm) {
+                bm.aliases.forEach(function(al) {
+                    const an = sniperNorm(al);
+                    if (fullNorm.includes(an) && an.length > bestLen) { matched = bm; bestLen = an.length; }
+                });
+            });
+
+            const unitResale = unitInput > 0 ? unitInput : (matched ? matched.resale : 0);
+            const estResale = Math.round(unitResale * qty * 100) / 100;
+
+            let unitRepair = 0;
+            if (/sem\s+(hd|ssd|nvme)/.test(fullNorm)) unitRepair += 180;
+            if (/sem\s+(fonte|carregador)/.test(fullNorm)) unitRepair += 90;
+            if (/sem\s+(memoria|ram)/.test(fullNorm)) unitRepair += 120;
+            if (/bateria\s+(viciada|ruim|inchada)|sem\s+bateria/.test(fullNorm)) unitRepair += 180;
+            if (/tela\s+(trincada|quebrada)/.test(fullNorm)) unitRepair += 450;
+            const repairTotal = Math.round((unitRepair + 35) * qty * 100) / 100;
+
+            const redFlags = [];
+            if (/(apenas|somente)\s+(pj|cnpj)|nao\s+aceita\s+(pf|cpf)/.test(fullNorm)) redFlags.push({ code: 'APENAS_PJ', message: 'Restrito a CNPJ', blocking: true });
+            if (/icloud|\bmdm\b|conta\s+google|bios\s+travada/.test(fullNorm)) redFlags.push({ code: 'BLOQUEIO_ICLOUD_MDM', message: 'Risco de bloqueio iCloud/MDM/BIOS', blocking: true });
+            if (/\bsucata\b|sem\s+placa[\s-]?mae/.test(fullNorm)) redFlags.push({ code: 'SUCATA', message: 'Classificado como sucata', blocking: true });
+            if (/receita\s+federal|e-?cac/.test(fullNorm + ' ' + sniperNorm(source))) redFlags.push({ code: 'RECEITA_FEDERAL_PF', message: 'Receita Federal CPF proíbe revenda', blocking: true });
+
+            const mult = 1 + 0.05 + adminRate;
+            const riskAdjRev = estResale * 0.85;
+            const maxTotalCost = Math.min(riskAdjRev / 1.30, riskAdjRev - 350);
+            const maxSafeBid = Math.max(0, Math.round(((maxTotalCost - repairTotal - pickupCost) / mult) * 100) / 100);
+            const totalCostCurrent = Math.round((bid * mult + repairTotal + pickupCost) * 100) / 100;
+            const netProfit = Math.round((riskAdjRev - totalCostCurrent) * 100) / 100;
+            const roi = totalCostCurrent > 0 ? Math.round((netProfit / totalCostCurrent) * 1000) / 10 : 0;
+
+            let verdict = 'OBSERVAR';
+            if (redFlags.some(function(r) { return r.blocking; })) verdict = 'DESCARTAR_RED_FLAG';
+            else if (zone === 'vermelha' && !allowsShipping) verdict = 'DESCARTAR_ZONA';
+            else if (estResale > 0 && bid <= maxSafeBid && netProfit >= 350) verdict = 'OPORTUNIDADE';
+            else if (estResale > 0 && bid > maxSafeBid * 1.15) verdict = 'DESCARTAR_MARGEM';
+
+            const shopeePrice = unitResale > 0 ? sniperShopeePriceForNet(unitResale) : 0;
+            const vCls = verdict === 'OPORTUNIDADE' ? 'sn-tag-opp' : (verdict === 'OBSERVAR' ? 'sn-tag-obs' : 'sn-tag-red');
+
+            document.getElementById('sniper-eval-output').innerHTML =
+                '<div class="font-mono text-xs font-black uppercase text-brand mb-3">📊 Resultado da Análise</div>' +
+                '<div class="flex flex-wrap gap-2 mb-3">' +
+                    '<span class="sn-tag ' + vCls + '">' + verdict + '</span>' +
+                    '<span class="sn-tag sn-tag-green">ZONA ' + zone.toUpperCase() + '</span>' +
+                    '<span class="sn-tag" style="color:#22d3ee;">QTD: ' + qty + 'x</span>' +
+                '</div>' +
+                '<div class="sn-metrics font-mono mb-3">' +
+                    '<div><span class="block text-[10px] text-zinc-500">LANCE ATUAL</span><strong class="text-sm text-white">' + sniperBrl(bid) + '</strong></div>' +
+                    '<div><span class="block text-[10px] text-zinc-500">🎯 TETO SEGURO</span><strong class="text-sm text-brand">' + sniperBrl(maxSafeBid) + '</strong></div>' +
+                    '<div><span class="block text-[10px] text-zinc-500">LUCRO EST. (15% RISCO)</span><strong class="text-sm text-green-400">' + sniperBrl(netProfit) + ' (' + roi + '%)</strong></div>' +
+                '</div>' +
+                '<div class="font-mono text-xs text-zinc-400 space-y-1 mb-3">' +
+                    '<div>Modelo: <b class="text-white">' + sniperEsc(matched ? matched.name : 'Manual') + '</b></div>' +
+                    '<div>Revenda Conservadora Total: <b class="text-white">' + sniperBrl(estResale) + '</b></div>' +
+                    '<div>Reparos + Embalagem: <b>' + sniperBrl(repairTotal) + '</b> | Retirada: <b>' + sniperBrl(pickupCost) + '</b></div>' +
+                    '<div>Custo Total no Lance Atual (c/ 5% + admin): <b>' + sniperBrl(totalCostCurrent) + '</b></div>' +
+                '</div>' +
+                (redFlags.length ? '<div class="p-3 border-2 border-red-600 bg-red-950/40 font-mono text-xs text-red-300 mb-3"><b>RED FLAGS:</b> ' + redFlags.map(function(r) { return r.message; }).join(' • ') + '</div>' : '') +
+                (unitResale > 0 ? '<table class="sn-table font-mono"><thead><tr><th>Canal (Unitário)</th><th>Anunciar Por</th><th>Líquido</th></tr></thead><tbody>' +
+                    '<tr><td>OLX Pay Padrão (0%)</td><td>' + sniperBrl(unitResale) + '</td><td>' + sniperBrl(unitResale) + '</td></tr>' +
+                    '<tr><td>OLX Frete Grátis (R$ 29,90)</td><td>' + sniperBrl(unitResale + 29.90) + '</td><td>' + sniperBrl(unitResale) + '</td></tr>' +
+                    '<tr><td>Shopee CPF (14% + R$ 26)</td><td class="text-brand font-black">' + sniperBrl(shopeePrice) + '</td><td>' + sniperBrl(unitResale) + '</td></tr>' +
+                    '<tr><td>Vitrine IF Tech / Pix (0%)</td><td>' + sniperBrl(unitResale) + '</td><td>' + sniperBrl(unitResale) + '</td></tr>' +
+                '</tbody></table>' : '');
+
+            if (save) {
+                const lotObj = {
+                    id: source + '-' + Date.now().toString(36),
+                    source: source, url: url, title: title, raw_description: desc,
+                    city_state: city, pickup_zone: zone, allows_cpf: !redFlags.some(function(r) { return r.code === 'APENAS_PJ'; }),
+                    allows_shipping: allowsShipping, quantity: qty, matched_model_key: matched ? matched.key : null,
+                    red_flags: redFlags, extracted_specs: { est_roi_percent: roi },
+                    current_bid: bid, max_safe_bid: maxSafeBid, est_resale_total: estResale,
+                    est_repair_cost: repairTotal, est_pickup_cost: pickupCost, est_net_profit: netProfit,
+                    verdict: verdict, status: 'watching', closes_at: null
+                };
+                sniperState.lots.unshift(lotObj);
+                sniperSaveLocal();
+                if (sniperState.cloudSync) {
+                    const client = getSupabase() || supabaseClient;
+                    if (client) await client.from('sniper_auction_lots').upsert(lotObj, { onConflict: 'id' });
+                }
+                sniperRenderLots();
+                sniperNotify('✓ Lote avaliado e salvo na Watchlist!', 'success');
+            }
+        }
+
+        async function sniperAddInventory(ev) {
+            ev.preventDefault();
+            const yr = new Date().getFullYear();
+            const nextNum = sniperState.inventory.length + 1;
+            const sku = 'HW-' + yr + '-' + String(nextNum).padStart(3, '0');
+            const cost = Number(document.getElementById('sniper-i-cost').value || 0);
+            const parts = Number(document.getElementById('sniper-i-parts').value || 0);
+            const pack = Number(document.getElementById('sniper-i-pack').value || 35);
+            const total = Math.round((cost + parts + pack) * 100) / 100;
+            const item = {
+                sku: sku,
+                model_name: document.getElementById('sniper-i-model').value.trim(),
+                serial_number: document.getElementById('sniper-i-serial').value.trim(),
+                unit_acquisition_cost: cost,
+                parts_cost: parts,
+                packaging_cost: pack,
+                total_cost: total,
+                battery_health: document.getElementById('sniper-i-bat').value.trim(),
+                condition_notes: document.getElementById('sniper-i-notes').value.trim(),
+                proof_video_ok: false,
+                status: 'bancada',
+                created_at: new Date().toISOString()
+            };
+            sniperState.inventory.unshift(item);
+
+            const debit = document.getElementById('sniper-i-debit').checked;
+            if (debit) {
+                const mov = { kind: 'compra_lote', amount: -total, description: 'Bancada ' + sku + ' - ' + item.model_name, ref_sku_or_lot: sku, created_at: new Date().toISOString() };
+                sniperState.cash.unshift(mov);
+                if (sniperState.cloudSync) {
+                    const client = getSupabase() || supabaseClient;
+                    if (client) await client.from('sniper_cash_movements').insert(mov);
+                }
+            }
+            sniperSaveLocal();
+            if (sniperState.cloudSync) {
+                const client = getSupabase() || supabaseClient;
+                if (client) await client.from('sniper_inventory_items').upsert(item, { onConflict: 'sku' });
+            }
+            ev.target.reset();
+            document.getElementById('sniper-i-pack').value = '35';
+            sniperRenderAll();
+            sniperNotify('✓ SKU ' + sku + ' cadastrado na bancada!', 'success');
+        }
+
+        async function sniperToggleProofVideo(sku) {
+            const it = sniperState.inventory.find(function(x) { return x.sku === sku; });
+            if (!it) return;
+            it.proof_video_ok = !it.proof_video_ok;
+            sniperSaveLocal();
+            if (sniperState.cloudSync) {
+                const client = getSupabase() || supabaseClient;
+                if (client) await client.from('sniper_inventory_items').update({ proof_video_ok: it.proof_video_ok }).eq('sku', sku);
+            }
+            sniperRenderInventory();
+        }
+
+        function sniperOpenCopyModal(sku) {
+            const it = sniperState.inventory.find(function(x) { return x.sku === sku; });
+            if (!it) return;
+            const inp = document.querySelector('[data-sniper-net="' + sku + '"]');
+            const targetNet = Number((inp && inp.value) || Math.round(Number(it.total_cost || 0) * 1.45));
+            const shopeePrice = sniperShopeePriceForNet(targetNet);
+            const olxFg = targetNet + 29.90;
+            const floor = Math.round(targetNet * 0.92);
+            const profit = Math.round((targetNet - Number(it.total_cost || 0)) * 100) / 100;
+
+            const md = [
+                '=== PRECIFICAÇÃO MULTI-CANAL (2026) — ' + sku + ' (' + it.model_name + ') ===',
+                'Custo Total: ' + sniperBrl(it.total_cost) + ' | Líquido Alvo: ' + sniperBrl(targetNet) + ' | Lucro Est.: ' + sniperBrl(profit),
+                '• OLX Pay Padrão (0%): ' + sniperBrl(targetNet),
+                '• OLX Frete Grátis (R$ 29,90): ' + sniperBrl(olxFg),
+                '• Shopee CPF (14% + R$ 26): ' + sniperBrl(shopeePrice),
+                '• Facebook / Vitrine IF Tech (Pix 0%): ' + sniperBrl(targetNet) + ' | Piso: ' + sniperBrl(floor),
+                '',
+                '--- COPY OLX PAY / ENTREGA FÁCIL ---',
+                it.model_name + ' Revisado em Bancada Técnica (IF Tech) - Pronto p/ Uso',
+                'Bateria: ' + (it.battery_health || 'Testada') + ' | Estado: ' + (it.condition_notes || 'Excelente estado corporativo'),
+                'Limpeza interna, pasta térmica nova, sistema pronto. Envio protegido com lacre e nº de série (' + (it.serial_number || 'registrado') + '). Não aceito trocas.',
+                '',
+                '--- COPY SHOPEE (POSTAGEM AV. SÃO LOURENÇO) ---',
+                'Notebook ' + it.model_name + ' Revisado Pronto Para Uso c/ Garantia Técnica',
+                '✅ Revisão completa em bancada | ✅ Bateria: ' + (it.battery_health || 'Testada') + ' | ✅ ' + (it.condition_notes || 'Fotos reais'),
+                '📦 Embalagem reforçada + vídeo de expedição + lacre de segurança. Pagando no Pix a Shopee costuma dar desconto extra!',
+                '',
+                '--- COPY FACEBOOK MARKETPLACE (BRAGANÇA PTA — PIX) ---',
+                it.model_name + ' revisado e rápido — testo na hora em Bragança Paulista! Valor Pix: ' + sniperBrl(targetNet) + '. Não aceito trocas.'
+            ].join('\n');
+
+            document.getElementById('sniper-modal-title').textContent = 'ANÚNCIOS PRONTOS // ' + sku;
+            document.getElementById('sniper-modal-warn').innerHTML = it.proof_video_ok
+                ? '<span class="text-green-400">✔ Vídeo anti-golpe (serial + lacre) marcado como OK!</span>'
+                : '<span class="text-amber-400">⚠ ATENÇÃO: grave o vídeo de 15s mostrando tela ligada + nº de série + lacre antes de despachar!</span>';
+            document.getElementById('sniper-modal-body').textContent = md;
+            document.getElementById('sniper-copy-modal').classList.remove('hidden');
+        }
+
+        function sniperCloseCopyModal() {
+            document.getElementById('sniper-copy-modal').classList.add('hidden');
+        }
+
+        function sniperCopyModalContent() {
+            const text = document.getElementById('sniper-modal-body').textContent || '';
+            if (navigator.clipboard) navigator.clipboard.writeText(text);
+            sniperNotify('📋 Anúncios copiados para a área de transferência!', 'success');
+        }
+
+        function sniperPublishToVitrine(sku) {
+            switchTab('inventory');
+            if (typeof switchInventorySubTab === 'function') switchInventorySubTab('vitrine');
+            if (typeof openVitrineEditorModal === 'function') openVitrineEditorModal(null);
+            sniperNotify('✓ Editor da /vitrine aberto! Preencha o setup ' + sku + ' para vender com 0% de taxa.', 'success');
+        }
+
+        function sniperRenderInventory() {
+            const items = sniperState.inventory || [];
+            const wrap = document.getElementById('sniper-inventory-table');
+            if (!items.length) {
+                wrap.innerHTML = '<div class="font-mono text-xs text-zinc-500 p-6 text-center border border-dashed border-zinc-800">Nenhuma máquina cadastrada ainda. Cadastre acima ao revisar seu 1º lote!</div>';
+            } else {
+                wrap.innerHTML = '<table class="sn-table"><thead><tr><th>SKU</th><th>Modelo / Serial</th><th>Custo</th><th>Status</th><th>Vídeo Anti-Golpe</th><th>Ações</th></tr></thead><tbody>' +
+                    items.map(function(it) {
+                        const suggested = Math.round(Number(it.total_cost || 0) * 1.45);
+                        return '<tr>' +
+                            '<td class="font-mono text-brand font-black">' + sniperEsc(it.sku) + '</td>' +
+                            '<td><b class="text-white">' + sniperEsc(it.model_name) + '</b><br/><span class="font-mono text-[11px] text-zinc-500">SN: ' + sniperEsc(it.serial_number || '-') + ' | Bat: ' + sniperEsc(it.battery_health || '-') + '</span></td>' +
+                            '<td class="font-mono">' + sniperBrl(it.total_cost) + '</td>' +
+                            '<td><span class="sn-tag ' + (it.status === 'recebido' || it.status === 'vendido' ? 'sn-tag-green' : 'sn-tag-obs') + '">' + sniperEsc(it.status) + '</span></td>' +
+                            '<td><button type="button" onclick="sniperToggleProofVideo(\'' + sniperEsc(it.sku) + '\')" class="sn-subbtn text-[11px]">' + (it.proof_video_ok ? '✔ OK' : '⚠ PENDENTE') + '</button></td>' +
+                            '<td><div class="flex flex-wrap items-center gap-1.5">' +
+                                '<input type="number" data-sniper-net="' + sniperEsc(it.sku) + '" value="' + suggested + '" class="sn-input font-mono" style="width:96px;padding:5px 7px;font-size:0.76rem;" title="Líquido desejado (R$)" />' +
+                                '<button type="button" onclick="sniperOpenCopyModal(\'' + sniperEsc(it.sku) + '\')" class="sn-subbtn">📋 Copy</button>' +
+                                '<button type="button" onclick="sniperPublishToVitrine(\'' + sniperEsc(it.sku) + '\')" class="sn-subbtn">🌐 /vitrine</button>' +
+                            '</div></td>' +
+                        '</tr>';
+                    }).join('') + '</tbody></table>';
+            }
+
+            const sel = document.getElementById('sniper-v-sku');
+            const avail = items.filter(function(i) { return i.status === 'bancada' || i.status === 'anunciado'; });
+            sel.innerHTML = avail.length
+                ? avail.map(function(i) { return '<option value="' + sniperEsc(i.sku) + '">' + sniperEsc(i.sku) + ' — ' + sniperEsc(i.model_name) + ' (Custo: ' + sniperBrl(i.total_cost) + ')</option>'; }).join('')
+                : '<option value="">Nenhum item ativo na bancada</option>';
+        }
+
+        function sniperPreviewSaleFee() {
+            const ch = document.getElementById('sniper-v-channel').value;
+            const p = Number(document.getElementById('sniper-v-price').value || 0);
+            const el = document.getElementById('sniper-v-preview');
+            if (p <= 0) { el.textContent = ''; return; }
+            const fee = sniperChannelFee(ch, p);
+            el.textContent = 'Taxa 2026 (' + ch + '): -' + sniperBrl(fee) + ' → Repasse líquido: ' + sniperBrl(p - fee);
+        }
+
+        async function sniperRecordSale(ev) {
+            ev.preventDefault();
+            const sku = document.getElementById('sniper-v-sku').value;
+            const item = sniperState.inventory.find(function(x) { return x.sku === sku; });
+            if (!item) { sniperNotify('Selecione um SKU válido da bancada.', 'error'); return; }
+            const channel = document.getElementById('sniper-v-channel').value;
+            const price = Number(document.getElementById('sniper-v-price').value || 0);
+            const extra = Number(document.getElementById('sniper-v-extra').value || 0);
+            const received = document.getElementById('sniper-v-received').checked;
+            const fee = sniperChannelFee(channel, price);
+            const netReceived = Math.round((price - fee - extra) * 100) / 100;
+            const profit = Math.round((netReceived - Number(item.total_cost || 0)) * 100) / 100;
+            const roi = Number(item.total_cost || 0) > 0 ? Math.round((profit / Number(item.total_cost)) * 1000) / 10 : 0;
+            const now = new Date().toISOString();
+
+            const sale = {
+                sku: sku, channel: channel, gross_sale_price: price, channel_fee: fee,
+                shipping_packaging_cost: extra, net_profit: profit, roi_percent: roi,
+                sold_at: now, payout_received_at: received ? now : null
+            };
+            sniperState.sales.unshift(sale);
+            item.status = received ? 'recebido' : 'vendido';
+            if (received) {
+                const mov = { kind: 'venda', amount: netReceived, description: 'Venda ' + sku + ' (' + channel + ')', ref_sku_or_lot: sku, created_at: now };
+                sniperState.cash.unshift(mov);
+                if (sniperState.cloudSync) {
+                    const client = getSupabase() || supabaseClient;
+                    if (client) await client.from('sniper_cash_movements').insert(mov);
+                }
+            }
+            sniperSaveLocal();
+            if (sniperState.cloudSync) {
+                const client = getSupabase() || supabaseClient;
+                if (client) {
+                    await client.from('sniper_sales_ledger').upsert(sale, { onConflict: 'sku' });
+                    await client.from('sniper_inventory_items').update({ status: item.status }).eq('sku', sku);
+                }
+            }
+            ev.target.reset();
+            sniperRenderAll();
+            sniperNotify('✅ Venda registrada! Lucro líquido: ' + sniperBrl(profit) + ' (ROI ' + roi + '%)', 'success');
+        }
+
+        async function sniperAddCash(ev) {
+            ev.preventDefault();
+            const kind = document.getElementById('sniper-c-kind').value;
+            let amount = Math.abs(Number(document.getElementById('sniper-c-amount').value || 0));
+            if (kind !== 'aporte') amount = -amount;
+            const desc = document.getElementById('sniper-c-desc').value.trim();
+            const mov = { kind: kind, amount: amount, description: desc, ref_sku_or_lot: null, created_at: new Date().toISOString() };
+            sniperState.cash.unshift(mov);
+            sniperSaveLocal();
+            if (sniperState.cloudSync) {
+                const client = getSupabase() || supabaseClient;
+                if (client) await client.from('sniper_cash_movements').insert(mov);
+            }
+            ev.target.reset();
+            sniperRenderAll();
+            sniperNotify('✓ Movimentação registrada e metas 2027 atualizadas!', 'success');
+        }
+
+        function sniperRenderFinance() {
+            const sWrap = document.getElementById('sniper-sales-table');
+            sWrap.innerHTML = sniperState.sales.length
+                ? '<table class="sn-table font-mono"><thead><tr><th>SKU</th><th>Canal</th><th>Bruto</th><th>Taxa</th><th>Lucro</th><th>ROI</th></tr></thead><tbody>' +
+                    sniperState.sales.map(function(s) {
+                        return '<tr><td>' + sniperEsc(s.sku) + '</td><td>' + sniperEsc(s.channel) + '</td><td>' + sniperBrl(s.gross_sale_price) + '</td><td class="text-red-400">-' + sniperBrl(s.channel_fee) + '</td><td class="text-green-400 font-black">' + sniperBrl(s.net_profit) + '</td><td>' + Number(s.roi_percent || 0).toFixed(1) + '%</td></tr>';
+                    }).join('') + '</tbody></table>'
+                : '<div class="font-mono text-xs text-zinc-500 p-6 text-center border border-dashed border-zinc-800">Nenhuma venda registrada ainda.</div>';
+
+            const cWrap = document.getElementById('sniper-cash-table');
+            cWrap.innerHTML = sniperState.cash.length
+                ? '<table class="sn-table font-mono"><thead><tr><th>Tipo</th><th>Descrição</th><th>Valor</th></tr></thead><tbody>' +
+                    sniperState.cash.map(function(c) {
+                        return '<tr><td class="text-[11px] text-zinc-400">' + sniperEsc(c.kind) + '</td><td class="font-sans text-white">' + sniperEsc(c.description) + '</td><td class="font-black ' + (Number(c.amount) >= 0 ? 'text-brand' : 'text-red-400') + '">' + (Number(c.amount) >= 0 ? '+' : '') + sniperBrl(c.amount) + '</td></tr>';
+                    }).join('') + '</tbody></table>'
+                : '<div class="font-mono text-xs text-zinc-500 p-6 text-center border border-dashed border-zinc-800">Lance aqui a venda da RX 7600 / PC i5 para ver as metas subirem!</div>';
         }
     </script>
 

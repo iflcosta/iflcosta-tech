@@ -1,0 +1,24 @@
+name: Radar Sniper Diário (09h30 BRT)
+
+on:
+  schedule:
+    # 09:30 America/Sao_Paulo (UTC-3) = 12:30 UTC
+    - cron: '30 12 * * *'
+  workflow_dispatch:
+
+jobs:
+  run-sniper:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar varredura na Vercel (iflcosta.tech/api/sniper-scan)
+        env:
+          SNIPER_CRON_SECRET: ${{ secrets.SNIPER_CRON_SECRET }}
+        run: |
+          if [ -z "$SNIPER_CRON_SECRET" ]; then
+            echo "SNIPER_CRON_SECRET ainda não configurado nos Secrets do GitHub/Vercel. Pulei o disparo automático sem falhar."
+            exit 0
+          fi
+          curl -fsSL -X POST "https://iflcosta.tech/api/sniper-scan" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: $SNIPER_CRON_SECRET" \
+            -d '{"zone":"sp_mg","max_bid":3000,"max_qty":15,"no_old":true,"notify":true}'
