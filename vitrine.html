@@ -22,7 +22,7 @@
     <!-- SEO & Open Graph -->
     <meta name="description" content="Vitrine oficial IF Tech em Bragança Paulista: Setup Gamer Intel i5-10600K + RX 580 8GB no Gabinete Aquário Apollo A275 Preto, Monitor 27&quot; 240Hz 0.5ms e Kit Periféricos com Mouse Sem Fio PAW3311. Peças novas com 3 meses de garantia.">
     <meta property="og:title" content="Vitrine IF Tech | Setup Gamer i5-10600K + RX 580 8GB + Monitor 27&quot; 240Hz">
-    <meta property="og:description" content="PC Novo testado em bancada (HWiNFO64) com 3 meses de garantia. Setup Completo por R$ 4.190 à vista ou Só o PC por R$ 3.440. Bragança Paulista - SP.">
+    <meta property="og:description" content="PC Novo testado em bancada (HWiNFO64) com 3 meses de garantia. Setup Completo por R$ 3.770 à vista ou Só o PC por R$ 2.990. Bragança Paulista - SP.">
     <meta property="og:type" content="product">
     <meta property="og:url" content="https://iflcosta.tech/vitrine">
     <link rel="canonical" href="https://iflcosta.tech/vitrine">
@@ -57,8 +57,8 @@
         "@type": "AggregateOffer",
         "url": "https://iflcosta.tech/vitrine",
         "priceCurrency": "BRL",
-        "lowPrice": "3440.00",
-        "highPrice": "4190.00",
+        "lowPrice": "2990.00",
+        "highPrice": "3770.00",
         "offerCount": "2",
         "availability": "https://schema.org/InStock",
         "itemCondition": "https://schema.org/NewCondition"
@@ -310,7 +310,7 @@
                 name: "Setup Gamer Intel i5-10600K + RX 580 8GB | Apollo A275",
                 category: "VITRINE",
                 brand: "DISPONIVEL",
-                selling_price: 3440.00,
+                selling_price: 2990.00,
                 current_stock: 1,
                 ean: JSON.stringify({
                     v: 1,
@@ -321,13 +321,13 @@
                     condition: "Novo • Testado em Bancada (HWiNFO64)",
                     location: "Bragança Paulista - SP",
                     base_label: "Só o PC (Gabinete Aquário Apollo A275 Preto)",
-                    base_price: 3440,
-                    fee_up_to_3x: 0.07,
-                    fee_above_3x: 0.12,
+                    base_price: 2990,
+                    fee_1x: 0.07,
+                    fee_12x: 0.15,
                     max_installments: 12,
                     addons: [
-                        { id: "monitor", label: "Monitor Gamer 27\" 240Hz 0.5ms", short_label: "Monitor 27\" 240Hz", price: 500, default_selected: true },
-                        { id: "kit_gamer", label: "Kit Completo de Periféricos Gamer (Teclado + Headset + Mousepad Tapete + Mouse Sem Fio PAW3311)", short_label: "Kit Periféricos Gamer", price: 250, default_selected: true }
+                        { id: "monitor", label: "Monitor Gamer 27\" 240Hz 0.5ms", short_label: "Monitor 27\" 240Hz", price: 490, default_selected: true },
+                        { id: "kit_gamer", label: "Kit Completo de Periféricos Gamer (Teclado + Headset + Mousepad Tapete + Mouse Sem Fio PAW3311)", short_label: "Kit Periféricos Gamer", price: 290, default_selected: true }
                     ],
                     specs: [
                         { group: "PC", label: "Processador", value: "Intel Core i5-10600K" },
@@ -338,8 +338,8 @@
                         { group: "PC", label: "Fonte", value: "650W Rise Mode Elektra Modular" },
                         { group: "PC", label: "Refrigeração CPU", value: "Air Cooler Gamdias RGB 4 Heat Pipes (LED Azul)" },
                         { group: "PC", label: "Gabinete", value: "Aquário Apollo A275 Preto + 5 Fans RGB" },
-                        { group: "OPCIONAL", label: "Monitor (+R$ 500)", value: "Monitor 27\" 240Hz 0.5ms" },
-                        { group: "OPCIONAL", label: "Kit Gamer (+R$ 250)", value: "Teclado + Mousepad Tapete + Headset + Mouse Sem Fio (Sensor PAW3311 c/ Dock)" }
+                        { group: "OPCIONAL", label: "Monitor (+R$ 490)", value: "Monitor 27\" 240Hz 0.5ms" },
+                        { group: "OPCIONAL", label: "Kit Gamer (+R$ 290)", value: "Teclado + Mousepad Tapete + Headset + Mouse Sem Fio (Sensor PAW3311 c/ Dock)" }
                     ],
                     telemetry: [
                         { label: "CPU i5-10600K (100% Carga)", value: "60°C – 65°C", status: "ZERO THROTTLING" },
@@ -407,8 +407,8 @@
                 location: meta.location || "Bragança Paulista - SP",
                 baseLabel: meta.base_label || "Computador Base",
                 basePrice,
-                feeUpTo3x: typeof meta.fee_up_to_3x === "number" ? meta.fee_up_to_3x : 0.07,
-                feeAbove3x: typeof meta.fee_above_3x === "number" ? meta.fee_above_3x : 0.12,
+                fee1x: typeof meta.fee_1x === "number" ? meta.fee_1x : (typeof meta.fee_up_to_3x === "number" ? meta.fee_up_to_3x : 0.07),
+                fee12x: typeof meta.fee_12x === "number" ? meta.fee_12x : (typeof meta.fee_above_3x === "number" ? meta.fee_above_3x : 0.15),
                 maxInstallments: Number(meta.max_installments || 12),
                 addons,
                 specs: Array.isArray(meta.specs) ? meta.specs : [],
@@ -427,6 +427,18 @@
             try { return sessionStorage.getItem("iftech_vitrine_ref") || "Vitrine"; } catch (e) { return "Vitrine"; }
         }
 
+        function getGradualCardRate(item, n) {
+            const maxN = Math.max(1, Number(item.maxInstallments || 12));
+            const clamped = Math.min(Math.max(1, Number(n) || 1), maxN);
+            if (maxN === 1) return item.fee1x;
+            return item.fee1x + (item.fee12x - item.fee1x) * ((clamped - 1) / (maxN - 1));
+        }
+
+        function formatPctBR(rate) {
+            const pct = Math.round(rate * 1000) / 10;
+            return Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(1).replace(".", ",")}%`;
+        }
+
         function computePricing(item, selectedAddonIds, installments) {
             let cashTotal = item.basePrice;
             const chosenAddons = [];
@@ -439,28 +451,31 @@
             });
 
             const n = Number(installments) || 1;
-            let cardRate = 0;
-            if (n >= 1 && n <= 3) {
-                cardRate = item.feeUpTo3x;
-            } else if (n > 3) {
-                cardRate = item.feeAbove3x;
-            }
+            const rate1x = getGradualCardRate(item, 1);
+            const rate3x = getGradualCardRate(item, 3);
+            const rate12x = getGradualCardRate(item, item.maxInstallments);
+            const cardRate = getGradualCardRate(item, n);
 
-            const total3x = cashTotal * (1 + item.feeUpTo3x);
-            const total12x = cashTotal * (1 + item.feeAbove3x);
+            const total1x = cashTotal * (1 + rate1x);
+            const total3x = cashTotal * (1 + rate3x);
+            const total12x = cashTotal * (1 + rate12x);
             const selectedCardTotal = cashTotal * (1 + cardRate);
             const selectedInstallmentVal = selectedCardTotal / n;
 
             return {
                 cashTotal,
                 chosenAddons,
+                rate1x,
+                rate3x,
+                rate12x,
+                total1x,
                 total3x,
                 installment3x: total3x / 3,
                 total12x,
                 installment12x: total12x / item.maxInstallments,
                 selectedCardTotal,
                 selectedInstallmentVal,
-                selectedRatePct: Math.round(cardRate * 100),
+                selectedRateText: formatPctBR(cardRate),
                 installments: n
             };
         }
@@ -513,13 +528,13 @@
 
             if (cashEl) cashEl.textContent = formatBRL(p.cashTotal);
             if (summary3xEl) {
-                summary3xEl.innerHTML = `Até 3x no cartão (+${Math.round(item.feeUpTo3x * 100)}%): <strong class="text-white">3x de ${formatBRL(p.installment3x)}</strong> <span class="text-zinc-500">(${formatBRL(p.total3x)})</span>`;
+                summary3xEl.innerHTML = `Cartão gradual (${formatPctBR(p.rate1x)} em 1x até ${formatPctBR(p.rate12x)} em ${item.maxInstallments}x) — Ex. 3x (+${formatPctBR(p.rate3x)}): <strong class="text-white">3x de ${formatBRL(p.installment3x)}</strong>`;
             }
             if (summary12xEl) {
-                summary12xEl.innerHTML = `De 4x a ${item.maxInstallments}x (+${Math.round(item.feeAbove3x * 100)}%): <strong class="text-white">${item.maxInstallments}x de ${formatBRL(p.installment12x)}</strong> <span class="text-zinc-500">(${formatBRL(p.total12x)})</span>`;
+                summary12xEl.innerHTML = `Em ${item.maxInstallments}x no cartão (+${formatPctBR(p.rate12x)}): <strong class="text-white">${item.maxInstallments}x de ${formatBRL(p.installment12x)}</strong> <span class="text-zinc-500">(${formatBRL(p.total12x)})</span>`;
             }
             if (simResultEl) {
-                simResultEl.innerHTML = `${p.installments}x de <span class="text-brand font-black">${formatBRL(p.selectedInstallmentVal)}</span> <span class="text-zinc-400 text-[11px]">(Total ${formatBRL(p.selectedCardTotal)} • taxa ${p.selectedRatePct}%)</span>`;
+                simResultEl.innerHTML = `${p.installments}x de <span class="text-brand font-black">${formatBRL(p.selectedInstallmentVal)}</span> <span class="text-zinc-400 text-[11px]">(Total ${formatBRL(p.selectedCardTotal)} • +${p.selectedRateText})</span>`;
             }
 
             // Atualizar link do WhatsApp com a configuração exata escolhida
@@ -699,8 +714,8 @@
 
             const installmentOptions = Array.from({ length: item.maxInstallments }, (_, i) => i + 1)
                 .map(n => {
-                    const rate = n <= 3 ? Math.round(item.feeUpTo3x * 100) : Math.round(item.feeAbove3x * 100);
-                    return `<option value="${n}" ${n === 12 ? "selected" : ""}>${n}x no Cartão (+${rate}%)</option>`;
+                    const rateTxt = formatPctBR(getGradualCardRate(item, n));
+                    return `<option value="${n}" ${n === 12 ? "selected" : ""}>${n}x no Cartão (+${rateTxt})</option>`;
                 }).join("");
 
             const telemetryHtml = item.telemetry.length > 0 ? `

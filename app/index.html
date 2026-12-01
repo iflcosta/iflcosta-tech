@@ -10276,15 +10276,15 @@ Informe o laudo técnico ou diagnóstico do serviço realizado na OS #${formatOS
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                             <label class="text-zinc-400 uppercase font-bold block mb-1">Preço Base (Só o PC - R$) *</label>
-                            <input type="number" step="0.01" id="vit-base-price" required placeholder="3440.00" class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-brand font-bold focus:border-brand focus:outline-none">
+                            <input type="number" step="0.01" id="vit-base-price" required placeholder="2990.00" class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-brand font-bold focus:border-brand focus:outline-none">
                         </div>
                         <div>
-                            <label class="text-zinc-400 uppercase font-bold block mb-1">Taxa até 3x (%)</label>
+                            <label class="text-zinc-400 uppercase font-bold block mb-1">Taxa Inicial 1x (%)</label>
                             <input type="number" step="0.1" id="vit-fee-3x" value="7" class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-white focus:border-brand focus:outline-none">
                         </div>
                         <div>
-                            <label class="text-zinc-400 uppercase font-bold block mb-1">Taxa 4x a 12x (%)</label>
-                            <input type="number" step="0.1" id="vit-fee-12x" value="12" class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-white focus:border-brand focus:outline-none">
+                            <label class="text-zinc-400 uppercase font-bold block mb-1">Taxa Final 12x (% gradual)</label>
+                            <input type="number" step="0.1" id="vit-fee-12x" value="15" class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-white focus:border-brand focus:outline-none">
                         </div>
                     </div>
                     <div>
@@ -10536,8 +10536,8 @@ Informe o laudo técnico ou diagnóstico do serviço realizado na OS #${formatOS
                     document.getElementById('vit-subtitle').value = meta.subtitle || '';
                     document.getElementById('vit-description').value = meta.description || '';
                     document.getElementById('vit-base-price').value = Number(meta.base_price ?? row.selling_price ?? 0);
-                    document.getElementById('vit-fee-3x').value = Math.round((meta.fee_up_to_3x ?? 0.07) * 1000) / 10;
-                    document.getElementById('vit-fee-12x').value = Math.round((meta.fee_above_3x ?? 0.12) * 1000) / 10;
+                    document.getElementById('vit-fee-3x').value = Math.round((meta.fee_1x ?? meta.fee_up_to_3x ?? 0.07) * 1000) / 10;
+                    document.getElementById('vit-fee-12x').value = Math.round((meta.fee_12x ?? meta.fee_above_3x ?? 0.15) * 1000) / 10;
                     document.getElementById('vit-base-label').value = meta.base_label || 'Só o PC';
                     document.getElementById('vit-addons').value = (meta.addons || []).map(a => `${a.label} | ${a.price}`).join('\n');
                     document.getElementById('vit-specs').value = (meta.specs || []).map(s => `${s.label}: ${s.value}`).join('\n');
@@ -10551,7 +10551,7 @@ Informe o laudo técnico ou diagnóstico do serviço realizado na OS #${formatOS
                 document.getElementById('vit-warranty').value = '3 meses de garantia';
                 document.getElementById('vit-base-label').value = 'Só o PC';
                 document.getElementById('vit-fee-3x').value = '7';
-                document.getElementById('vit-fee-12x').value = '12';
+                document.getElementById('vit-fee-12x').value = '15';
             }
 
             renderVitrineEditorPhotos();
@@ -10572,7 +10572,7 @@ Informe o laudo técnico ou diagnóstico do serviço realizado na OS #${formatOS
             const status = document.getElementById('vit-status').value || 'DISPONIVEL';
             const basePrice = parseFloat(document.getElementById('vit-base-price').value) || 0;
             const fee3x = (parseFloat(document.getElementById('vit-fee-3x').value) || 7) / 100;
-            const fee12x = (parseFloat(document.getElementById('vit-fee-12x').value) || 12) / 100;
+            const fee12x = (parseFloat(document.getElementById('vit-fee-12x').value) || 15) / 100;
 
             const addonsLines = (document.getElementById('vit-addons').value || '').split('\n').map(l => l.trim()).filter(Boolean);
             const addons = addonsLines.map((line, i) => {
@@ -10607,6 +10607,8 @@ Informe o laudo técnico ou diagnóstico do serviço realizado na OS #${formatOS
                 location: 'Bragança Paulista - SP',
                 base_label: (document.getElementById('vit-base-label').value || '').trim() || 'Só o PC',
                 base_price: basePrice,
+                fee_1x: fee3x,
+                fee_12x: fee12x,
                 fee_up_to_3x: fee3x,
                 fee_above_3x: fee12x,
                 max_installments: 12,
