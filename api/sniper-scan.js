@@ -147,6 +147,7 @@ function classifyZone(cityState, allowsShipping = false) {
 function matchBenchmark(text) {
   const n = norm(text);
   let best = null;
+  let bestDigits = -1;
   let bestLen = 0;
   for (const bm of BENCHMARKS) {
     for (const alias of bm.aliases) {
@@ -154,8 +155,10 @@ function matchBenchmark(text) {
       if (!an) continue;
       const esc = an.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const rx = new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`, "i");
-      if (rx.test(n) && an.length > bestLen) {
+      const hasDigits = /\d/.test(an) ? 1 : 0;
+      if (rx.test(n) && (hasDigits > bestDigits || (hasDigits === bestDigits && an.length > bestLen))) {
         best = bm;
+        bestDigits = hasDigits;
         bestLen = an.length;
       }
     }
