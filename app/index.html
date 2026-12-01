@@ -1571,6 +1571,9 @@
                         <button type="button" onclick="switchInventorySubTab('kardex')" id="inv-subtab-btn-kardex" class="px-4 py-2.5 bg-zinc-900 text-zinc-400 border border-zinc-700 hover:text-white flex items-center gap-2 transition-colors font-bold uppercase">
                             <i data-lucide="history" class="w-4 h-4"></i> 📜 Kardex & Consulta RMA
                         </button>
+                        <button type="button" onclick="switchInventorySubTab('vitrine')" id="inv-subtab-btn-vitrine" class="px-4 py-2.5 bg-zinc-900 text-brand border border-brand/50 hover:bg-brand hover:text-black flex items-center gap-2 transition-colors font-black uppercase">
+                            <i data-lucide="monitor" class="w-4 h-4"></i> 🖥️ Vitrine Online (/vitrine)
+                        </button>
                     </div>
 
                     <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -1803,6 +1806,29 @@
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                </div>
+
+                <!-- SUB-ABA 4: 🖥️ GESTÃO DA VITRINE ONLINE (/vitrine) -->
+                <div id="inv-subtab-vitrine" class="hidden space-y-6 font-mono">
+                    <div class="bg-black border-2 border-brand p-4 sm:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-[4px_4px_0px_0px_rgba(204,255,0,0.2)]">
+                        <div>
+                            <span class="text-brand text-[11px] font-black uppercase tracking-wider block">[ VITRINE DINÂMICA // SUPABASE LIVE ]</span>
+                            <h3 class="text-lg sm:text-xl font-black text-white mt-0.5">Gerenciar Setups &amp; PCs à Venda no Site</h3>
+                            <p class="text-zinc-400 text-xs font-sans mt-1">Tudo o que você cadastrar, editar ou marcar como Vendido aqui atualiza instantaneamente em <strong class="text-brand">iflcosta.tech/vitrine</strong>.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                            <a href="/vitrine" target="_blank" class="px-4 py-2.5 bg-zinc-900 border border-zinc-700 hover:border-brand text-white hover:text-brand font-bold text-xs uppercase flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="external-link" class="w-4 h-4"></i> Ver /vitrine ↗
+                            </a>
+                            <button type="button" onclick="openVitrineEditorModal(null)" class="px-4 py-2.5 bg-brand text-black hover:bg-white font-black text-xs uppercase flex items-center gap-1.5 transition-colors cursor-pointer">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i> + Novo Setup na Vitrine
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="vitrine-admin-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <!-- Renderizado dinamicamente a partir do Supabase -->
                     </div>
                 </div>
 
@@ -4132,7 +4158,7 @@
         let posActiveCategory = 'all';
 
         function switchInventorySubTab(subTab) {
-            const subtabs = ['pos', 'catalog', 'kardex'];
+            const subtabs = ['pos', 'catalog', 'kardex', 'vitrine'];
             subtabs.forEach(t => {
                 const el = document.getElementById('inv-subtab-' + t);
                 const btn = document.getElementById('inv-subtab-btn-' + t);
@@ -4155,6 +4181,7 @@
             if (subTab === 'pos') renderPOSGrid();
             if (subTab === 'catalog') renderInventoryCatalogTable();
             if (subTab === 'kardex') renderKardexTable();
+            if (subTab === 'vitrine' && typeof renderVitrineAdminGrid === 'function') renderVitrineAdminGrid();
             if (window.lucide) lucide.createIcons();
         }
 
@@ -4182,6 +4209,7 @@
             const cat = (posActiveCategory || 'all').toLowerCase();
 
             const filtered = currentInventoryProducts.filter(p => {
+                if ((p.category || '').toUpperCase() === 'VITRINE') return false;
                 const pCat = (p.category || '').toLowerCase();
                 let matchCat = (cat === 'all');
                 if (!matchCat) {
@@ -4606,6 +4634,7 @@
             const q = (document.getElementById('inv-catalog-search')?.value || '').toLowerCase().trim();
 
             currentInventoryProducts.forEach(prod => {
+                if ((prod.category || '').toUpperCase() === 'VITRINE') return;
                 const available = prod.current_stock - prod.reserved_stock;
                 totalItems += prod.current_stock;
                 totalCostSum += (prod.cost_price * prod.current_stock);
@@ -8511,6 +8540,7 @@ Informe o laudo técnico ou diagnóstico do serviço realizado na OS #${formatOS
                     try { localStorage.setItem('if_tech_inventory_products', JSON.stringify(currentInventoryProducts)); } catch(e){}
                     if (typeof renderInventoryCatalogTable === 'function') renderInventoryCatalogTable();
                     if (typeof renderPOSGrid === 'function') renderPOSGrid();
+                    if (typeof renderVitrineAdminGrid === 'function') renderVitrineAdminGrid();
                 }
 
                 // 5b. Carregar Movimentações de Estoque (Kardex) do Supabase
@@ -10186,6 +10216,485 @@ Informe o laudo técnico ou diagnóstico do serviço realizado na OS #${formatOS
             </div>
         </div>
     </div>
+
+    <!-- MODAL EDITOR DA VITRINE ONLINE (/vitrine) -->
+    <div id="vitrine-editor-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+        <div class="bg-zinc-950 border-2 border-brand max-w-3xl w-full shadow-2xl font-mono relative flex flex-col max-h-[92vh] my-auto overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-zinc-800 shrink-0 bg-zinc-950 flex items-center justify-between">
+                <div>
+                    <span class="text-brand text-[10px] font-bold uppercase block">[ VITRINE DINÂMICA // EDITOR ]</span>
+                    <h3 id="vitrine-modal-title" class="text-lg sm:text-xl font-black text-white">Novo Setup na Vitrine</h3>
+                </div>
+                <button type="button" onclick="closeVitrineEditorModal()" class="text-zinc-400 hover:text-white border border-zinc-800 hover:border-brand p-1.5 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="vitrine-editor-form" onsubmit="saveVitrineItem(event)" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs">
+                <input type="hidden" id="vit-sku-original">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="text-zinc-400 uppercase font-bold block mb-1">Título do Setup / PC *</label>
+                        <input type="text" id="vit-name" required placeholder="Ex: Setup Gamer i5-10600K + RX 580 8GB | Apollo A275" class="w-full bg-black border border-zinc-700 px-3 py-2 text-white font-sans focus:border-brand focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-zinc-400 uppercase font-bold block mb-1">Status na Vitrine</label>
+                        <select id="vit-status" class="w-full bg-black border border-zinc-700 px-3 py-2 text-white focus:border-brand focus:outline-none">
+                            <option value="DISPONIVEL">● Disponível</option>
+                            <option value="RESERVADO">● Reservado</option>
+                            <option value="VENDIDO">✕ Vendido</option>
+                            <option value="OCULTO">Oculto (Rascunho)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-zinc-400 uppercase font-bold block mb-1">Selo / Destaque</label>
+                        <input type="text" id="vit-badge" placeholder="Ex: PC NOVO • 3 MESES DE GARANTIA" class="w-full bg-black border border-zinc-700 px-3 py-2 text-white font-sans focus:border-brand focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-zinc-400 uppercase font-bold block mb-1">Garantia</label>
+                        <input type="text" id="vit-warranty" placeholder="Ex: 3 meses de garantia (peças novas)" class="w-full bg-black border border-zinc-700 px-3 py-2 text-white font-sans focus:border-brand focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-zinc-400 uppercase font-bold block mb-1">Resumo Curto (Subtítulo)</label>
+                    <input type="text" id="vit-subtitle" placeholder="Ex: Intel i5-10600K • ASUS ROG B460-G • RX 580 8GB • 768GB SSD" class="w-full bg-black border border-zinc-700 px-3 py-2 text-white font-sans focus:border-brand focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="text-zinc-400 uppercase font-bold block mb-1">Descrição Comercial</label>
+                    <textarea id="vit-description" rows="2" class="w-full bg-black border border-zinc-700 px-3 py-2 text-white font-sans focus:border-brand focus:outline-none"></textarea>
+                </div>
+
+                <!-- Precificação e Taxas -->
+                <div class="bg-black border border-zinc-800 p-3.5 space-y-3">
+                    <span class="text-brand font-black uppercase text-[11px] block">Preços &amp; Parcelamento</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="text-zinc-400 uppercase font-bold block mb-1">Preço Base (Só o PC - R$) *</label>
+                            <input type="number" step="0.01" id="vit-base-price" required placeholder="3440.00" class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-brand font-bold focus:border-brand focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="text-zinc-400 uppercase font-bold block mb-1">Taxa até 3x (%)</label>
+                            <input type="number" step="0.1" id="vit-fee-3x" value="7" class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-white focus:border-brand focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="text-zinc-400 uppercase font-bold block mb-1">Taxa 4x a 12x (%)</label>
+                            <input type="number" step="0.1" id="vit-fee-12x" value="12" class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-white focus:border-brand focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-zinc-400 uppercase font-bold block mb-1">Rótulo do Item Base</label>
+                        <input type="text" id="vit-base-label" placeholder="Só o PC (Gabinete Aquário Apollo A275 Preto)" class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-white font-sans focus:border-brand focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-zinc-400 uppercase font-bold block mb-1">Opcionais (1 por linha no formato: Nome do Opcional | Valor)</label>
+                        <textarea id="vit-addons" rows="3" placeholder="Monitor Gamer 27&quot; 240Hz 0.5ms | 500&#10;Kit Completo de Periféricos Gamer | 250" class="w-full bg-zinc-950 border border-zinc-700 px-3 py-2 text-white font-mono text-[11px] focus:border-brand focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Ficha Técnica -->
+                <div>
+                    <label class="text-zinc-400 uppercase font-bold block mb-1">Ficha Técnica (1 por linha no formato: Item: Especificação)</label>
+                    <textarea id="vit-specs" rows="6" placeholder="Processador: Intel Core i5-10600K&#10;Memória RAM: 16GB (2x8GB) DDR4 2666MHz&#10;Placa de Vídeo: AMD RX 580 8GB" class="w-full bg-black border border-zinc-700 px-3 py-2 text-white font-mono text-[11px] focus:border-brand focus:outline-none"></textarea>
+                </div>
+
+                <!-- Telemetria de Bancada -->
+                <div>
+                    <label class="text-zinc-400 uppercase font-bold block mb-1">Telemetria Real (opcional — 1 por linha: Sensor | Valor | Status)</label>
+                    <textarea id="vit-telemetry" rows="3" placeholder="CPU i5-10600K (100% Carga) | 60°C – 65°C | ZERO THROTTLING" class="w-full bg-black border border-zinc-700 px-3 py-2 text-white font-mono text-[11px] focus:border-brand focus:outline-none"></textarea>
+                </div>
+
+                <!-- Gerenciador de Fotos -->
+                <div class="bg-black border border-zinc-800 p-3.5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-brand font-black uppercase text-[11px]">Galeria de Fotos (<span id="vit-photos-count">0</span>)</span>
+                        <label class="px-3 py-1.5 bg-brand text-black hover:bg-white font-black text-[11px] uppercase cursor-pointer inline-flex items-center gap-1.5">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Subir Foto do Celular/PC
+                            <input type="file" accept="image/*" multiple onchange="handleVitrinePhotoUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="vit-photo-url-input" placeholder="Ou cole a URL de uma imagem (https://... ou assets/img/...)" class="flex-1 bg-zinc-950 border border-zinc-700 px-3 py-2 text-white text-[11px] focus:border-brand focus:outline-none">
+                        <button type="button" onclick="addVitrinePhotoByUrl()" class="px-3 py-2 bg-zinc-900 border border-zinc-700 hover:border-brand text-white font-bold uppercase text-[11px] cursor-pointer">+ URL</button>
+                    </div>
+                    <div id="vit-photos-preview" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                </div>
+
+                <div class="pt-3 border-t border-zinc-800 flex items-center justify-between gap-3">
+                    <button type="button" onclick="closeVitrineEditorModal()" class="px-4 py-2.5 bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-white font-bold uppercase cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="vit-save-btn" class="px-6 py-2.5 bg-brand text-black hover:bg-white font-black uppercase flex items-center gap-1.5 cursor-pointer shadow-[2px_2px_0px_0px_rgba(204,255,0,0.3)]">
+                        <i data-lucide="save" class="w-4 h-4"></i> Salvar &amp; Publicar na Vitrine
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // MÓDULO DE GESTÃO DA VITRINE DINÂMICA (/vitrine) -> SUPABASE LIVE
+        // =========================================================================
+        let vitrineEditorPhotos = [];
+
+        function parseVitrineMeta(row) {
+            try { return row && row.ean ? JSON.parse(row.ean) : {}; } catch (e) { return {}; }
+        }
+
+        function getVitrineProductsList() {
+            return (currentInventoryProducts || []).filter(p => (p.category || '').toUpperCase() === 'VITRINE');
+        }
+
+        function renderVitrineAdminGrid() {
+            const grid = document.getElementById('vitrine-admin-grid');
+            if (!grid) return;
+            const list = getVitrineProductsList();
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="lg:col-span-2 bg-black border-2 border-zinc-800 p-8 text-center">
+                        <p class="text-zinc-400 text-sm mb-4">Nenhum setup publicado na Vitrine ainda.</p>
+                        <button type="button" onclick="openVitrineEditorModal(null)" class="px-5 py-2.5 bg-brand text-black font-black uppercase text-xs hover:bg-white cursor-pointer">
+                            + Cadastrar Primeiro Setup
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map(row => {
+                const meta = parseVitrineMeta(row);
+                const status = (row.brand || 'DISPONIVEL').toUpperCase();
+                const basePrice = Number(meta.base_price ?? row.selling_price ?? 0);
+                const addonsSum = (meta.addons || []).reduce((s, a) => s + Number(a.price || 0), 0);
+                const fullPrice = basePrice + addonsSum;
+                const cover = (meta.photos && meta.photos[0] && meta.photos[0].url) ? meta.photos[0].url : '';
+                const photosCount = (meta.photos || []).length;
+
+                let statusBadge = `<span class="px-2 py-0.5 bg-brand text-black font-black text-[10px] uppercase">● DISPONÍVEL</span>`;
+                if (status === 'RESERVADO') statusBadge = `<span class="px-2 py-0.5 bg-amber-400 text-black font-black text-[10px] uppercase">● RESERVADO</span>`;
+                if (status === 'VENDIDO') statusBadge = `<span class="px-2 py-0.5 bg-red-600 text-white font-black text-[10px] uppercase">✕ VENDIDO</span>`;
+                if (status === 'OCULTO') statusBadge = `<span class="px-2 py-0.5 bg-zinc-700 text-zinc-200 font-black text-[10px] uppercase">OCULTO</span>`;
+
+                return `
+                    <div class="bg-black border-2 border-zinc-800 hover:border-brand/60 transition-colors p-4 flex flex-col justify-between gap-4">
+                        <div class="flex gap-4">
+                            <div class="w-24 h-24 sm:w-28 sm:h-28 bg-zinc-950 border border-zinc-800 shrink-0 overflow-hidden flex items-center justify-center">
+                                ${cover ? `<img src="${cover}" alt="" class="w-full h-full object-cover">` : `<span class="text-zinc-600 text-[10px]">SEM FOTO</span>`}
+                            </div>
+                            <div class="min-w-0 flex-1 space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    ${statusBadge}
+                                    <span class="text-[10px] text-zinc-500">${photosCount} foto(s)</span>
+                                </div>
+                                <h4 class="text-white font-black text-sm sm:text-base leading-snug">${(row.name || '').replace(/</g, '&lt;')}</h4>
+                                <div class="text-xs space-y-0.5">
+                                    <div class="text-zinc-400">Só o PC: <strong class="text-white">R$ ${basePrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong></div>
+                                    ${addonsSum > 0 ? `<div class="text-zinc-400">Setup Completo: <strong class="text-brand">R$ ${fullPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong></div>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="quickSetVitrineStatus('${row.sku}', 'DISPONIVEL')" class="px-2.5 py-1 border ${status === 'DISPONIVEL' ? 'bg-brand text-black border-brand font-black' : 'bg-zinc-900 text-zinc-400 border-zinc-700 hover:text-white'} uppercase cursor-pointer">Disponível</button>
+                                <button type="button" onclick="quickSetVitrineStatus('${row.sku}', 'RESERVADO')" class="px-2.5 py-1 border ${status === 'RESERVADO' ? 'bg-amber-400 text-black border-amber-400 font-black' : 'bg-zinc-900 text-zinc-400 border-zinc-700 hover:text-white'} uppercase cursor-pointer">Reservado</button>
+                                <button type="button" onclick="quickSetVitrineStatus('${row.sku}', 'VENDIDO')" class="px-2.5 py-1 border ${status === 'VENDIDO' ? 'bg-red-600 text-white border-red-600 font-black' : 'bg-zinc-900 text-zinc-400 border-zinc-700 hover:text-white'} uppercase cursor-pointer">Vendido</button>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="openVitrineEditorModal('${row.sku}')" class="px-3 py-1 bg-zinc-900 border border-zinc-700 hover:border-brand text-white hover:text-brand font-bold uppercase cursor-pointer">✏️ Editar</button>
+                                <button type="button" onclick="deleteVitrineItem('${row.sku}')" class="px-2.5 py-1 bg-zinc-900 border border-zinc-800 hover:border-red-500 text-zinc-400 hover:text-red-400 font-bold uppercase cursor-pointer">🗑️</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderVitrineEditorPhotos() {
+            const box = document.getElementById('vit-photos-preview');
+            const cnt = document.getElementById('vit-photos-count');
+            if (cnt) cnt.textContent = vitrineEditorPhotos.length;
+            if (!box) return;
+
+            box.innerHTML = vitrineEditorPhotos.map((ph, idx) => `
+                <div class="bg-zinc-950 border ${idx === 0 ? 'border-brand' : 'border-zinc-800'} p-1.5 space-y-1.5">
+                    <div class="aspect-[4/3] bg-black overflow-hidden relative">
+                        <img src="${ph.url}" alt="" class="w-full h-full object-cover">
+                        ${idx === 0 ? '<span class="absolute top-1 left-1 px-1.5 py-0.5 bg-brand text-black font-black text-[9px] uppercase">CAPA</span>' : ''}
+                    </div>
+                    <div class="flex justify-between gap-1 text-[10px]">
+                        ${idx > 0 ? `<button type="button" onclick="makeVitrinePhotoCover(${idx})" class="flex-1 py-1 bg-zinc-900 hover:bg-brand hover:text-black text-zinc-300 font-bold uppercase cursor-pointer">Capa</button>` : '<span class="flex-1 text-center py-1 text-brand font-bold">Principal</span>'}
+                        <button type="button" onclick="removeVitrineEditorPhoto(${idx})" class="px-2 py-1 bg-zinc-900 hover:bg-red-600 text-zinc-400 hover:text-white cursor-pointer">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function makeVitrinePhotoCover(idx) {
+            const [chosen] = vitrineEditorPhotos.splice(idx, 1);
+            vitrineEditorPhotos.unshift(chosen);
+            renderVitrineEditorPhotos();
+        }
+
+        function removeVitrineEditorPhoto(idx) {
+            vitrineEditorPhotos.splice(idx, 1);
+            renderVitrineEditorPhotos();
+        }
+
+        function addVitrinePhotoByUrl() {
+            const inp = document.getElementById('vit-photo-url-input');
+            const url = (inp?.value || '').trim();
+            if (!url) return;
+            vitrineEditorPhotos.push({ url, caption: '' });
+            inp.value = '';
+            renderVitrineEditorPhotos();
+        }
+
+        function compressImageFileToBlob(file, maxDim = 1280, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width, h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            const scale = Math.min(maxDim / w, maxDim / h);
+                            w = Math.round(w * scale);
+                            h = Math.round(h * scale);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        canvas.toBlob(blob => resolve({ blob, dataUrl }), 'image/jpeg', quality);
+                    };
+                    img.onerror = reject;
+                    img.src = reader.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleVitrinePhotoUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            const client = getSupabase() || supabaseClient;
+
+            for (const file of files) {
+                try {
+                    const { blob, dataUrl } = await compressImageFileToBlob(file, 1200, 0.80);
+                    let finalUrl = dataUrl;
+                    if (client && client.storage && blob) {
+                        const safeName = `vitrine/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+                        const { error } = await client.storage.from('os-photos').upload(safeName, blob, {
+                            contentType: 'image/jpeg',
+                            upsert: true
+                        });
+                        if (!error) {
+                            const { data: pub } = client.storage.from('os-photos').getPublicUrl(safeName);
+                            if (pub && pub.publicUrl) finalUrl = pub.publicUrl;
+                        }
+                    }
+                    vitrineEditorPhotos.push({ url: finalUrl, caption: file.name.replace(/\.[^.]+$/, '') });
+                } catch (err) {
+                    console.warn('[Vitrine] Erro ao processar foto:', err);
+                }
+            }
+            event.target.value = '';
+            renderVitrineEditorPhotos();
+        }
+
+        function openVitrineEditorModal(sku) {
+            const modal = document.getElementById('vitrine-editor-modal');
+            const titleEl = document.getElementById('vitrine-modal-title');
+            if (!modal) return;
+
+            document.getElementById('vitrine-editor-form')?.reset();
+            vitrineEditorPhotos = [];
+
+            if (sku) {
+                const row = getVitrineProductsList().find(p => p.sku === sku);
+                if (row) {
+                    const meta = parseVitrineMeta(row);
+                    if (titleEl) titleEl.textContent = 'Editar Setup da Vitrine';
+                    document.getElementById('vit-sku-original').value = row.sku;
+                    document.getElementById('vit-name').value = row.name || '';
+                    document.getElementById('vit-status').value = (row.brand || 'DISPONIVEL').toUpperCase();
+                    document.getElementById('vit-badge').value = meta.badge || '';
+                    document.getElementById('vit-warranty').value = meta.warranty || '3 meses de garantia';
+                    document.getElementById('vit-subtitle').value = meta.subtitle || '';
+                    document.getElementById('vit-description').value = meta.description || '';
+                    document.getElementById('vit-base-price').value = Number(meta.base_price ?? row.selling_price ?? 0);
+                    document.getElementById('vit-fee-3x').value = Math.round((meta.fee_up_to_3x ?? 0.07) * 1000) / 10;
+                    document.getElementById('vit-fee-12x').value = Math.round((meta.fee_above_3x ?? 0.12) * 1000) / 10;
+                    document.getElementById('vit-base-label').value = meta.base_label || 'Só o PC';
+                    document.getElementById('vit-addons').value = (meta.addons || []).map(a => `${a.label} | ${a.price}`).join('\n');
+                    document.getElementById('vit-specs').value = (meta.specs || []).map(s => `${s.label}: ${s.value}`).join('\n');
+                    document.getElementById('vit-telemetry').value = (meta.telemetry || []).map(t => `${t.label} | ${t.value} | ${t.status}`).join('\n');
+                    vitrineEditorPhotos = Array.isArray(meta.photos) ? meta.photos.map(p => ({ ...p })) : [];
+                }
+            } else {
+                if (titleEl) titleEl.textContent = 'Novo Setup na Vitrine';
+                document.getElementById('vit-sku-original').value = '';
+                document.getElementById('vit-badge').value = 'PC NOVO • 3 MESES DE GARANTIA';
+                document.getElementById('vit-warranty').value = '3 meses de garantia';
+                document.getElementById('vit-base-label').value = 'Só o PC';
+                document.getElementById('vit-fee-3x').value = '7';
+                document.getElementById('vit-fee-12x').value = '12';
+            }
+
+            renderVitrineEditorPhotos();
+            modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeVitrineEditorModal() {
+            const modal = document.getElementById('vitrine-editor-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function saveVitrineItem(e) {
+            e.preventDefault();
+            const btn = document.getElementById('vit-save-btn');
+            const origSku = (document.getElementById('vit-sku-original').value || '').trim();
+            const name = (document.getElementById('vit-name').value || '').trim();
+            const status = document.getElementById('vit-status').value || 'DISPONIVEL';
+            const basePrice = parseFloat(document.getElementById('vit-base-price').value) || 0;
+            const fee3x = (parseFloat(document.getElementById('vit-fee-3x').value) || 7) / 100;
+            const fee12x = (parseFloat(document.getElementById('vit-fee-12x').value) || 12) / 100;
+
+            const addonsLines = (document.getElementById('vit-addons').value || '').split('\n').map(l => l.trim()).filter(Boolean);
+            const addons = addonsLines.map((line, i) => {
+                const parts = line.split('|').map(x => x.trim());
+                const label = parts[0] || `Opcional ${i + 1}`;
+                const price = parseFloat((parts[1] || '0').replace(',', '.')) || 0;
+                return { id: `addon_${i + 1}`, label, short_label: label.split('(')[0].trim(), price, default_selected: true };
+            });
+
+            const specsLines = (document.getElementById('vit-specs').value || '').split('\n').map(l => l.trim()).filter(Boolean);
+            const specs = specsLines.map(line => {
+                const idx = line.indexOf(':');
+                if (idx === -1) return { group: 'PC', label: 'Detalhe', value: line };
+                return { group: 'PC', label: line.slice(0, idx).trim(), value: line.slice(idx + 1).trim() };
+            });
+
+            const telLines = (document.getElementById('vit-telemetry').value || '').split('\n').map(l => l.trim()).filter(Boolean);
+            const telemetry = telLines.map(line => {
+                const parts = line.split('|').map(x => x.trim());
+                return { label: parts[0] || 'Bancada', value: parts[1] || '-', status: parts[2] || 'APROVADO' };
+            });
+
+            const sku = origSku || `VITRINE-${Date.now().toString(36).toUpperCase()}`;
+            const meta = {
+                v: 1,
+                featured: true,
+                badge: (document.getElementById('vit-badge').value || '').trim() || 'GARANTIA IF TECH',
+                subtitle: (document.getElementById('vit-subtitle').value || '').trim(),
+                description: (document.getElementById('vit-description').value || '').trim(),
+                warranty: (document.getElementById('vit-warranty').value || '').trim() || '3 meses de garantia',
+                condition: 'Testado em Bancada',
+                location: 'Bragança Paulista - SP',
+                base_label: (document.getElementById('vit-base-label').value || '').trim() || 'Só o PC',
+                base_price: basePrice,
+                fee_up_to_3x: fee3x,
+                fee_above_3x: fee12x,
+                max_installments: 12,
+                addons,
+                specs,
+                telemetry,
+                photos: vitrineEditorPhotos
+            };
+
+            const payload = {
+                sku,
+                name,
+                category: 'VITRINE',
+                brand: status,
+                cost_price: 0,
+                selling_price: basePrice,
+                current_stock: status === 'VENDIDO' ? 0 : 1,
+                reserved_stock: status === 'RESERVADO' ? 1 : 0,
+                min_stock: 0,
+                ean: JSON.stringify(meta)
+            };
+
+            if (btn) btn.disabled = true;
+            try {
+                const client = getSupabase() || supabaseClient;
+                if (client) {
+                    const { data, error } = await client.from('products').upsert(payload, { onConflict: 'sku' }).select();
+                    if (error) throw error;
+                    const savedRow = (data && data[0]) ? data[0] : payload;
+                    const idx = currentInventoryProducts.findIndex(p => p.sku === sku);
+                    if (idx >= 0) currentInventoryProducts[idx] = savedRow;
+                    else currentInventoryProducts.unshift(savedRow);
+                    saveInventoryStorage();
+                }
+                closeVitrineEditorModal();
+                renderVitrineAdminGrid();
+                if (typeof showScanNotification === 'function') {
+                    showScanNotification(`✓ Setup "${name}" publicado na Vitrine!`, 'success');
+                }
+            } catch (err) {
+                alert('Erro ao salvar na Vitrine: ' + (err.message || err));
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function quickSetVitrineStatus(sku, newStatus) {
+            const idx = currentInventoryProducts.findIndex(p => p.sku === sku);
+            if (idx < 0) return;
+            const row = currentInventoryProducts[idx];
+            row.brand = newStatus;
+            row.current_stock = newStatus === 'VENDIDO' ? 0 : 1;
+            row.reserved_stock = newStatus === 'RESERVADO' ? 1 : 0;
+
+            const client = getSupabase() || supabaseClient;
+            if (client) {
+                const { error } = await client.from('products').update({
+                    brand: newStatus,
+                    current_stock: row.current_stock,
+                    reserved_stock: row.reserved_stock
+                }).eq('sku', sku);
+                if (error) {
+                    alert('Erro ao atualizar status: ' + error.message);
+                    return;
+                }
+            }
+            saveInventoryStorage();
+            renderVitrineAdminGrid();
+            if (typeof showScanNotification === 'function') {
+                showScanNotification(`✓ Status atualizado para ${newStatus} em /vitrine!`, 'success');
+            }
+        }
+
+        async function deleteVitrineItem(sku) {
+            if (!confirm('Tem certeza que deseja excluir este setup da Vitrine?')) return;
+            const client = getSupabase() || supabaseClient;
+            if (client) {
+                const { error } = await client.from('products').delete().eq('sku', sku);
+                if (error) {
+                    alert('Erro ao excluir da Vitrine: ' + error.message);
+                    return;
+                }
+            }
+            currentInventoryProducts = currentInventoryProducts.filter(p => p.sku !== sku);
+            saveInventoryStorage();
+            renderVitrineAdminGrid();
+        }
+    </script>
 
     </div><!-- Fechamento de #admin-cockpit-app -->
 </body>
